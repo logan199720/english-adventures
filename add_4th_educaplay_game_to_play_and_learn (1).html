@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENGLISH ADVENTURES — LET'S LEARN!</title>
+
+  <!-- Google Fonts: Fredoka (playful rounded display) & Nunito (clean child-friendly body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Comic Sans MS', 'cursive', 'sans-serif'],
+            body: ['Nunito', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sunny: '#FFD166',
+            skyplay: '#4CC9F0',
+            berry: '#FF5D8F',
+            minty: '#06D6A0',
+            grape: '#8338EC',
+            tangerine: '#FF8C42',
+            cream: '#FFFDF7',
+          },
+          boxShadow: {
+            tactile: '0 6px 0 rgba(15, 23, 42, 0.14)',
+            'tactile-sm': '0 4px 0 rgba(15, 23, 42, 0.14)',
+            'tactile-lg': '0 9px 0 rgba(15, 23, 42, 0.16)',
+            card: '0 10px 25px -5px rgba(30, 41, 59, 0.08), 0 4px 10px -2px rgba(30, 41, 59, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth tactile interactions */
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #FFFDF7;
+      background-image:
+        radial-gradient(circle at 10% 12%, rgba(76, 201, 240, 0.14) 0%, transparent 28%),
+        radial-gradient(circle at 90% 18%, rgba(255, 209, 102, 0.22) 0%, transparent 30%),
+        radial-gradient(circle at 20% 88%, rgba(6, 214, 160, 0.14) 0%, transparent 30%),
+        radial-gradient(circle at 85% 85%, rgba(255, 93, 143, 0.14) 0%, transparent 28%);
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Tactile push-button feel */
+    .btn-pop {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, filter 0.15s ease;
+    }
+    .btn-pop:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .btn-pop:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.16) !important;
+    }
+
+    /* Gentle floating & bobbing animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+    @keyframes wiggleSoft {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg) scale(0.8); opacity: 0; }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(255, 93, 143, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 93, 143, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 93, 143, 0); }
+    }
+
+    .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
+    .animate-wiggle { animation: wiggleSoft 2.4s ease-in-out infinite; }
+    .animate-pop-in { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .mic-recording { animation: pulseRing 1.3s infinite; }
+
+    /* Custom scrollbar for horizontal nav on small screens */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Confetti layer */
+    .confetti-piece {
+      position: fixed;
+      top: -24px;
+      z-index: 999;
+      pointer-events: none;
+      border-radius: 4px;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sunny selection:text-slate-900">
+
+  <!-- Confetti Container for Celebrations -->
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <!-- Toast / Status Banner (No alert() used anywhere) -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-tactile-lg border-2 border-sunny font-bold text-sm flex items-center gap-3 animate-pop-in" role="status" aria-live="polite">
+    <span id="toast-icon" class="text-xl">🌟</span>
+    <span id="toast-text">¡Excelente trabajo!</span>
+  </div>
+
+  <!-- TOP HEADER & NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-4 border-sunny shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-2.5 pb-2">
+      <!-- Top Brand Row + Progress Summary -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-slate-100">
+        <!-- Brand Logo -->
+        <button id="brand-home-btn" class="flex items-center gap-2.5 text-left group focus:outline-none">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sunny via-tangerine to-berry flex items-center justify-center text-white shadow-tactile-sm group-hover:scale-105 transition-transform">
+            <span class="font-display font-bold text-xl tracking-tight">EA</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-wide">ENGLISH ADVENTURES</span>
+              <span class="hidden sm:inline-block bg-skyplay/20 text-sky-800 text-[11px] font-extrabold px-2 py-0.5 rounded-full uppercase">3.° Primaria</span>
+            </div>
+            <p class="text-[11px] sm:text-xs font-extrabold tracking-wider text-grape uppercase">LEARNING ENGLISH TOGETHER</p>
+          </div>
+        </button>
+
+        <!-- Live Progress Pill & Tracker Button -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-1 sm:flex-initial justify-end max-w-md">
+          <div class="flex-1 sm:w-48 bg-slate-100 rounded-full p-1 border-2 border-slate-200">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-700 px-2 mb-0.5">
+              <span>PROGRESO</span>
+              <span id="header-progress-pct" class="text-grape">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-white rounded-full overflow-hidden border border-slate-200/70">
+              <div id="header-progress-bar" class="h-full bg-gradient-to-r from-minty via-skyplay to-grape rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <button id="open-tracker-btn" class="btn-pop bg-sunny hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border-2 border-amber-500/40 shadow-tactile-sm flex items-center gap-1.5 shrink-0" title="Ver seguimiento detallado">
+            <span>🏆</span>
+            <span class="hidden md:inline">Mi Avance</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs (All 8 Required Sections) -->
+      <nav aria-label="Secciones principales" class="mt-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1" id="main-nav-list">
+        <!-- Rendered dynamically by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main id="app-main" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <!-- Section containers dynamically rendered / toggled -->
+    <div id="view-container" class="animate-pop-in"></div>
+
+    <!-- Persistent BACK & NEXT Step Controls -->
+    <div class="mt-8 pt-5 border-t-2 border-dashed border-slate-200 flex items-center justify-between gap-4">
+      <button id="step-back-btn" class="btn-pop bg-white hover:bg-slate-50 text-slate-800 font-display font-semibold text-base sm:text-lg px-5 py-3 rounded-2xl border-2 border-slate-300 shadow-tactile-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+        <span>⬅️</span>
+        <span>BACK</span>
+      </button>
+
+      <div class="text-center hidden sm:block">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Sección actual</span>
+        <p id="current-section-label" class="font-display font-bold text-slate-700 text-base">HOME</p>
+      </div>
+
+      <button id="step-next-btn" class="btn-pop bg-gradient-to-r from-skyplay to-blue-500 text-white font-display font-semibold text-base sm:text-lg px-6 py-3 rounded-2xl border-2 border-blue-600/30 shadow-tactile-sm flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+        <span>NEXT</span>
+        <span>➡️</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- FOOTER WITH PUBLISHING & USAGE INSTRUCTIONS -->
+  <footer class="bg-slate-900 text-slate-200 mt-10 border-t-4 border-skyplay">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <div>
+          <h3 class="font-display text-xl text-sunny font-bold">ENGLISH ADVENTURES</h3>
+          <p class="text-xs uppercase tracking-widest text-skyplay font-extrabold mt-0.5">LEARNING ENGLISH TOGETHER • LET'S LEARN!</p>
+          <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+            Plataforma interactiva de vocabulario en inglés (Colors, Animals y Fruits) diseñada para estudiantes de 3.° de primaria (8–9 años). Progreso guardado localmente sin recolectar datos personales.
+          </p>
+        </div>
+
+        <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700">
+          <h4 class="font-display font-bold text-minty text-base mb-1.5">🚀 Cómo ejecutar y publicar en línea</h4>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside">
+            <li><strong>Abrir local:</strong> Haz doble clic en <code class="bg-slate-950 px-1.5 py-0.5 rounded text-sunny">english-adventures.html</code> para abrirlo en Chrome, Edge, Safari o Firefox.</li>
+            <li><strong>GitHub Pages:</strong> Sube el archivo como <code class="bg-slate-950 px-1.5 py-0.5 rounded text-sunny">index.html</code> a un repositorio público y activa <em>Settings &gt; Pages</em>.</li>
+            <li><strong>Netlify / Vercel:</strong> Arrastra el archivo o carpeta a Netlify Drop / Vercel para obtener un enlace compartible al instante.</li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-800/80 rounded-2xl p-4 border border-slate-700 flex flex-col justify-between">
+          <div>
+            <h4 class="font-display font-bold text-berry text-base mb-1.5">🎓 Guía para el aula y Google Classroom</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Usa los botones de audio para escuchar la pronunciación pausada en inglés, practica en <em>Listen and Repeat</em>, canta con el video de <em>English Tree TV</em> y completa <em>Final Challenge</em>.
+            </p>
+          </div>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <button id="footer-open-tracker" class="text-xs font-extrabold bg-sunny text-slate-900 px-3 py-2 rounded-xl hover:bg-amber-300 transition">
+              Ver Mi Progreso
+            </button>
+            <button id="footer-reset-btn" class="text-xs font-extrabold bg-rose-500/20 text-rose-200 border border-rose-400/30 px-3 py-2 rounded-xl hover:bg-rose-500/30 transition">
+              Reiniciar Progreso
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PROGRESS TRACKER MODAL -->
+  <div id="tracker-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tracker-modal-title">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border-4 border-sunny max-h-[90vh] overflow-y-auto animate-pop-in">
+      <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3.5">
+        <div class="flex items-center gap-3">
+          <div id="modal-leo-avatar" class="w-12 h-12 rounded-2xl bg-sunny/30 flex items-center justify-center"></div>
+          <div>
+            <h3 id="tracker-modal-title" class="font-display text-2xl font-bold text-slate-900">Seguimiento de Aprendizaje</h3>
+            <p class="text-xs font-bold text-slate-500">Guardado automático en este navegador (sin datos personales)</p>
+          </div>
+        </div>
+        <button id="close-tracker-btn" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold w-10 h-10 rounded-xl flex items-center justify-center text-lg" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="tracker-modal-body" class="mt-5 space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <button id="modal-reset-progress" class="btn-pop bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold text-sm px-4 py-2.5 rounded-2xl">
+          🗑️ Reiniciar todo el progreso
+        </button>
+        <button id="close-tracker-bottom-btn" class="btn-pop bg-minty hover:bg-emerald-400 text-slate-950 font-display font-bold text-base px-6 py-2.5 rounded-2xl shadow-tactile-sm">
+          ¡Seguir aprendiendo!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. VOCABULARY DATA FROM REFERENCE PDF ("LET'S LEARN!")
+       ========================================================================= */
+    const SECTIONS = [
+      { id: 'HOME', label: 'HOME', emoji: '🏠', color: 'from-sunny to-tangerine' },
+      { id: 'COLORS', label: 'COLORS', emoji: '🎨', color: 'from-berry to-rose-500' },
+      { id: 'ANIMALS', label: 'ANIMALS', emoji: '🐾', color: 'from-minty to-emerald-500' },
+      { id: 'FRUITS', label: 'FRUITS', emoji: '🍓', color: 'from-tangerine to-amber-500' },
+      { id: 'LISTEN_REPEAT', label: 'LISTEN AND REPEAT', emoji: '🎙️', color: 'from-skyplay to-blue-500' },
+      { id: 'VIDEO_TIME', label: 'VIDEO TIME', emoji: '🎬', color: 'from-purple-500 to-grape' },
+      { id: 'PLAY_LEARN', label: 'PLAY AND LEARN', emoji: '🎮', color: 'from-pink-500 to-berry' },
+      { id: 'FINAL_CHALLENGE', label: 'FINAL CHALLENGE', emoji: '🏅', color: 'from-amber-400 to-orange-500' },
+    ];
+
+    const COLORS_DATA = [
+      {
+        id: 'red',
+        word: 'RED',
+        translation: 'rojo',
+        phonetic: 'red',
+        syllables: 'red',
+        sentence: 'A red apple',
+        sentenceEs: 'Una manzana roja',
+        hex: '#EF4444',
+        badgeBg: 'bg-red-100 text-red-700 border-red-300',
+        cardBorder: 'border-red-200',
+        objectName: 'Red Apple',
+        tip: 'Di "red" corto y claro, señalando algo rojo.'
+      },
+      {
+        id: 'blue',
+        word: 'BLUE',
+        translation: 'azul',
+        phonetic: 'bluu',
+        syllables: 'bluu',
+        sentence: 'A blue bird',
+        sentenceEs: 'Un pájaro azul',
+        hex: '#2563EB',
+        badgeBg: 'bg-blue-100 text-blue-700 border-blue-300',
+        cardBorder: 'border-blue-200',
+        objectName: 'Blue Bird',
+        tip: 'Alarga un poco la "u" al final: bluu.'
+      },
+      {
+        id: 'yellow',
+        word: 'YELLOW',
+        translation: 'amarillo',
+        phonetic: 'yé-lou',
+        syllables: 'yé - lou',
+        sentence: 'A yellow banana',
+        sentenceEs: 'Un plátano amarillo',
+        hex: '#FACC15',
+        badgeBg: 'bg-yellow-100 text-yellow-800 border-yellow-300',
+        cardBorder: 'border-yellow-300',
+        objectName: 'Yellow Banana',
+        tip: 'Acentúa la primera sílaba: YÉ-lou.'
+      },
+      {
+        id: 'green',
+        word: 'GREEN',
+        translation: 'verde',
+        phonetic: 'griin',
+        syllables: 'griin',
+        sentence: 'A green grape',
+        sentenceEs: 'Una uva verde',
+        hex: '#16A34A',
+        badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        cardBorder: 'border-emerald-200',
+        objectName: 'Green Grape',
+        tip: 'Sonido largo y sonriente: griin.'
+      },
+      {
+        id: 'orange',
+        word: 'ORANGE',
+        translation: 'naranja',
+        phonetic: 'ó-rench',
+        syllables: 'ó - rench',
+        sentence: 'An orange fruit',
+        sentenceEs: 'Una fruta naranja',
+        hex: '#F97316',
+        badgeBg: 'bg-orange-100 text-orange-800 border-orange-300',
+        cardBorder: 'border-orange-200',
+        objectName: 'Orange Fruit',
+        tip: 'Recuerda usar "An" antes de orange: An orange fruit.'
+      },
+      {
+        id: 'purple',
+        word: 'PURPLE',
+        translation: 'morado',
+        phonetic: 'pér-pol',
+        syllables: 'pér - pol',
+        sentence: 'Purple grapes',
+        sentenceEs: 'Uvas moradas',
+        hex: '#9333EA',
+        badgeBg: 'bg-purple-100 text-purple-800 border-purple-300',
+        cardBorder: 'border-purple-200',
+        objectName: 'Purple Grapes',
+        tip: 'Suave al final: PÉR-pol.'
+      }
+    ];
+
+    const ANIMALS_DATA = [
+      {
+        id: 'dog',
+        word: 'DOG',
+        translation: 'perro',
+        phonetic: 'dog',
+        syllables: 'dog',
+        sentence: 'A brown dog',
+        sentenceEs: 'Un perro marrón',
+        accent: '#A16207',
+        cardBg: 'from-amber-50 to-orange-50 border-amber-200',
+        tip: 'Pronuncia la "d" clara al inicio y la "g" suave al final.'
+      },
+      {
+        id: 'cat',
+        word: 'CAT',
+        translation: 'gato',
+        phonetic: 'kat',
+        syllables: 'kat',
+        sentence: 'A cute cat',
+        sentenceEs: 'Un gato lindo',
+        accent: '#FB7185',
+        cardBg: 'from-pink-50 to-rose-50 border-pink-200',
+        tip: 'Abre bien la boca como una "a" brillante: kat.'
+      },
+      {
+        id: 'bird',
+        word: 'BIRD',
+        translation: 'pájaro',
+        phonetic: 'bérd',
+        syllables: 'bérd',
+        sentence: 'A blue bird',
+        sentenceEs: 'Un pájaro azul',
+        accent: '#0284C7',
+        cardBg: 'from-sky-50 to-cyan-50 border-sky-200',
+        tip: 'La vocal suena parecida a "bérd" con lengua relajada.'
+      },
+      {
+        id: 'fish',
+        word: 'FISH',
+        translation: 'pez',
+        phonetic: 'fish',
+        syllables: 'fish',
+        sentence: 'A little fish',
+        sentenceEs: 'Un pez pequeño',
+        accent: '#0D9488',
+        cardBg: 'from-teal-50 to-emerald-50 border-teal-200',
+        tip: 'Termina con un soplido suave "sh" como pidiendo silencio.'
+      },
+      {
+        id: 'elephant',
+        word: 'ELEPHANT',
+        translation: 'elefante',
+        phonetic: 'é-le-fant',
+        syllables: 'é - le - fant',
+        sentence: 'A big elephant',
+        sentenceEs: 'Un elefante grande',
+        accent: '#6366F1',
+        cardBg: 'from-indigo-50 to-slate-50 border-indigo-200',
+        tip: '¡Aplaude 3 veces al decir é - le - fant!'
+      },
+      {
+        id: 'lion',
+        word: 'LION',
+        translation: 'león',
+        phonetic: 'lái-on',
+        syllables: 'lái - on',
+        sentence: 'A yellow lion',
+        sentenceEs: 'Un león amarillo',
+        accent: '#EA580C',
+        cardBg: 'from-yellow-50 to-amber-50 border-yellow-200',
+        tip: 'Dos sílabas llenas de energía: LÁI - on.'
+      }
+    ];
+
+    const FRUITS_DATA = [
+      {
+        id: 'apple',
+        word: 'APPLE',
+        translation: 'manzana',
+        phonetic: 'á-pol',
+        syllables: 'á - pol',
+        sentence: 'A red apple',
+        sentenceEs: 'Una manzana roja',
+        accent: '#EF4444',
+        cardBg: 'from-red-50 to-rose-50 border-red-200',
+        tip: 'Dos sílabas: Á - pol.'
+      },
+      {
+        id: 'banana',
+        word: 'BANANA',
+        translation: 'plátano / banana',
+        phonetic: 'ba-ná-na',
+        syllables: 'ba - ná - na',
+        sentence: 'A yellow banana',
+        sentenceEs: 'Un plátano amarillo',
+        accent: '#EAB308',
+        cardBg: 'from-yellow-50 to-lime-50 border-yellow-200',
+        tip: '¡Aplaude 3 veces con ritmo: ba - NÁ - na!'
+      },
+      {
+        id: 'orange_fruit',
+        speechWord: 'orange',
+        word: 'ORANGE',
+        translation: 'naranja (fruta)',
+        phonetic: 'ó-rench',
+        syllables: 'ó - rench',
+        sentence: 'An orange fruit',
+        sentenceEs: 'Una fruta naranja',
+        accent: '#F97316',
+        cardBg: 'from-orange-50 to-amber-50 border-orange-200',
+        tip: '¡Es color y fruta! Se dice Ó - rench.'
+      },
+      {
+        id: 'grape',
+        word: 'GRAPE',
+        translation: 'uva',
+        phonetic: 'gréip',
+        syllables: 'gréip',
+        sentence: 'A green grape',
+        sentenceEs: 'Una uva verde',
+        accent: '#22C55E',
+        cardBg: 'from-emerald-50 to-green-50 border-emerald-200',
+        tip: 'Suena parecido a "gréip".'
+      },
+      {
+        id: 'strawberry',
+        word: 'STRAWBERRY',
+        translation: 'fresa',
+        phonetic: 'stró-be-ri',
+        syllables: 'stró - be - ri',
+        sentence: 'A red strawberry',
+        sentenceEs: 'Una fresa roja',
+        accent: '#F43F5E',
+        cardBg: 'from-rose-50 to-pink-50 border-rose-200',
+        tip: '¡Aplaude en cada sílaba: STRÓ - be - ri!'
+      },
+      {
+        id: 'mango',
+        word: 'MANGO',
+        translation: 'mango',
+        phonetic: 'mán-gou',
+        syllables: 'mán - gou',
+        sentence: 'A sweet mango',
+        sentenceEs: 'Un mango dulce',
+        accent: '#FB923C',
+        cardBg: 'from-amber-50 to-orange-50 border-amber-200',
+        tip: 'Dos sílabas dulces: MÁN - gou.'
+      }
+    ];
+
+    /* =========================================================================
+       2. CUSTOM SVG ARTWORK GENERATOR (ZERO EXTERNAL IMAGE BROKEN LINKS)
+       ========================================================================= */
+    function getIllustrationSVG(key, sizeClass = 'w-28 h-28') {
+      const svgs = {
+        // Mascot Leo the Explorer
+        leo: `
+          <svg viewBox="0 0 160 160" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Mane -->
+            <circle cx="80" cy="78" r="54" fill="#F97316"/>
+            <circle cx="80" cy="28" r="14" fill="#FB923C"/>
+            <circle cx="118" cy="40" r="14" fill="#FB923C"/>
+            <circle cx="132" cy="78" r="14" fill="#FB923C"/>
+            <circle cx="118" cy="116" r="14" fill="#FB923C"/>
+            <circle cx="80" cy="130" r="14" fill="#FB923C"/>
+            <circle cx="42" cy="116" r="14" fill="#FB923C"/>
+            <circle cx="28" cy="78" r="14" fill="#FB923C"/>
+            <circle cx="42" cy="40" r="14" fill="#FB923C"/>
+            <!-- Face -->
+            <circle cx="80" cy="80" r="38" fill="#FACC15"/>
+            <!-- Explorer Hat -->
+            <ellipse cx="80" cy="44" rx="44" ry="10" fill="#D97706"/>
+            <path d="M52 44C54 24 65 18 80 18C95 18 106 24 108 44H52Z" fill="#F59E0B"/>
+            <rect x="53" y="38" width="54" height="6" rx="3" fill="#06D6A0"/>
+            <!-- Eyes -->
+            <circle cx="67" cy="77" r="6.5" fill="#1E293B"/>
+            <circle cx="93" cy="77" r="6.5" fill="#1E293B"/>
+            <circle cx="69" cy="74.5" r="2.3" fill="#FFFFFF"/>
+            <circle cx="95" cy="74.5" r="2.3" fill="#FFFFFF"/>
+            <!-- Cheeks -->
+            <ellipse cx="56" cy="88" rx="6" ry="4" fill="#FF5D8F" opacity="0.5"/>
+            <ellipse cx="104" cy="88" rx="6" ry="4" fill="#FF5D8F" opacity="0.5"/>
+            <!-- Nose & Smile -->
+            <polygon points="80,82 74,89 86,89" fill="#9A3412"/>
+            <path d="M68 95C73 102 87 102 92 95" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`,
+
+        // Kids Learning Scene for HOME
+        kids_scene: `
+          <svg viewBox="0 0 360 240" class="w-full h-auto max-h-64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Paint splashes & sparkles -->
+            <circle cx="46" cy="44" r="22" fill="#FFD166" opacity="0.65"/>
+            <circle cx="315" cy="52" r="26" fill="#4CC9F0" opacity="0.35"/>
+            <circle cx="300" cy="195" r="20" fill="#06D6A0" opacity="0.35"/>
+            <path d="M180 24L185 36L198 37L188 45L191 58L180 51L169 58L172 45L162 37L175 36L180 24Z" fill="#FACC15"/>
+            <!-- Speech bubble ABC -->
+            <rect x="128" y="16" width="104" height="36" rx="16" fill="#FFFFFF" stroke="#8338EC" stroke-width="3"/>
+            <text x="180" y="40" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#8338EC">A • B • C!</text>
+            <!-- Ground -->
+            <ellipse cx="180" cy="212" rx="150" ry="18" fill="#E2E8F0"/>
+            <!-- Girl on Left -->
+            <circle cx="110" cy="108" r="26" fill="#FDBA74"/>
+            <path d="M84 102C84 80 136 80 136 102C136 88 122 82 110 82C98 82 84 88 84 102Z" fill="#7C2D12"/>
+            <circle cx="82" cy="96" r="10" fill="#7C2D12"/>
+            <circle cx="138" cy="96" r="10" fill="#7C2D12"/>
+            <circle cx="101" cy="108" r="3.5" fill="#1E293B"/>
+            <circle cx="119" cy="108" r="3.5" fill="#1E293B"/>
+            <path d="M103 118C107 123 113 123 117 118" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M84 142C84 134 136 134 136 142L144 198H76L84 142Z" fill="#FF5D8F"/>
+            <!-- Boy on Right -->
+            <circle cx="250" cy="108" r="26" fill="#FDE68A"/>
+            <path d="M224 100C226 78 274 78 276 100C266 90 234 90 224 100Z" fill="#451A03"/>
+            <circle cx="241" cy="108" r="3.5" fill="#1E293B"/>
+            <circle cx="259" cy="108" r="3.5" fill="#1E293B"/>
+            <path d="M243 118C247 123 253 123 257 118" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M224 142C224 134 276 134 276 142L284 198H216L224 142Z" fill="#4CC9F0"/>
+            <!-- Open Book in Center -->
+            <path d="M180 156L138 146V194L180 202V156Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+            <path d="M180 156L222 146V194L180 202V156Z" fill="#FFFBEB" stroke="#1E293B" stroke-width="2.5"/>
+            <line x1="180" y1="156" x2="180" y2="202" stroke="#1E293B" stroke-width="2.5"/>
+          </svg>`,
+
+        // Colors Objects
+        red: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <circle cx="60" cy="66" r="36" fill="#EF4444"/>
+            <circle cx="48" cy="54" r="7" fill="#FCA5A5" opacity="0.6"/>
+            <path d="M60 32C60 20 68 14 74 14" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+            <path d="M60 26C72 18 86 24 84 34C74 36 65 32 60 26Z" fill="#22C55E"/>
+          </svg>`,
+        blue: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <ellipse cx="58" cy="64" rx="32" ry="24" fill="#2563EB"/>
+            <polygon points="88,60 108,50 104,64 108,74 88,68" fill="#1D4ED8"/>
+            <polygon points="28,60 14,54 18,64 14,70 28,66" fill="#60A5FA"/>
+            <polygon points="88,60 100,64 88,68" fill="#FACC15"/>
+            <circle cx="74" cy="57" r="4.5" fill="#FFFFFF"/>
+            <circle cx="75.5" cy="57" r="2.2" fill="#0F172A"/>
+            <path d="M44 62C52 50 66 50 70 64C62 72 48 70 44 62Z" fill="#60A5FA"/>
+          </svg>`,
+        yellow: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <path d="M26 84C56 92 86 68 94 26C98 22 104 26 102 32C94 80 58 104 22 92C18 90 20 83 26 84Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+            <path d="M95 26L102 22" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+            <path d="M24 88L17 93" stroke="#854D0E" stroke-width="5" stroke-linecap="round"/>
+          </svg>`,
+        green: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <path d="M60 32C60 20 68 15 74 16" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 28C72 20 85 25 83 35C73 36 65 32 60 28Z" fill="#15803D"/>
+            <circle cx="44" cy="54" r="13" fill="#22C55E"/>
+            <circle cx="76" cy="54" r="13" fill="#22C55E"/>
+            <circle cx="60" cy="48" r="13" fill="#4ADE80"/>
+            <circle cx="48" cy="74" r="13" fill="#16A34A"/>
+            <circle cx="72" cy="74" r="13" fill="#16A34A"/>
+            <circle cx="60" cy="92" r="12" fill="#15803D"/>
+            <circle cx="41" cy="50" r="3" fill="#BBF7D0"/>
+          </svg>`,
+        orange: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <circle cx="60" cy="64" r="35" fill="#F97316"/>
+            <circle cx="46" cy="52" r="6" fill="#FDBA74" opacity="0.65"/>
+            <path d="M60 30V20" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 26C70 16 86 20 84 30C74 33 65 30 60 26Z" fill="#22C55E"/>
+          </svg>`,
+        purple: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <path d="M60 30C60 18 68 14 74 15" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 26C72 18 85 23 83 33C73 34 65 30 60 26Z" fill="#22C55E"/>
+            <circle cx="44" cy="52" r="13" fill="#9333EA"/>
+            <circle cx="76" cy="52" r="13" fill="#9333EA"/>
+            <circle cx="60" cy="46" r="13" fill="#A855F7"/>
+            <circle cx="48" cy="72" r="13" fill="#7E22CE"/>
+            <circle cx="72" cy="72" r="13" fill="#7E22CE"/>
+            <circle cx="60" cy="90" r="12" fill="#6B21A8"/>
+            <circle cx="41" cy="48" r="3" fill="#E9D5FF"/>
+          </svg>`,
+
+        // Animals
+        dog: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <ellipse cx="32" cy="60" rx="12" ry="22" transform="rotate(14 32 60)" fill="#78350F"/>
+            <ellipse cx="88" cy="60" rx="12" ry="22" transform="rotate(-14 88 60)" fill="#78350F"/>
+            <circle cx="60" cy="62" r="32" fill="#B45309"/>
+            <ellipse cx="60" cy="72" rx="16" ry="12" fill="#FDE68A"/>
+            <circle cx="48" cy="55" r="4.5" fill="#1E293B"/>
+            <circle cx="72" cy="55" r="4.5" fill="#1E293B"/>
+            <circle cx="49.5" cy="53.5" r="1.5" fill="#FFFFFF"/>
+            <circle cx="73.5" cy="53.5" r="1.5" fill="#FFFFFF"/>
+            <ellipse cx="60" cy="67" rx="6" ry="4.5" fill="#1E293B"/>
+            <path d="M53 75C57 80 63 80 67 75" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M56 79C56 87 64 87 64 79" fill="#FB7185"/>
+          </svg>`,
+        cat: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <polygon points="30,52 36,22 56,42" fill="#FF8C42"/>
+            <polygon points="90,52 84,22 64,42" fill="#FF8C42"/>
+            <polygon points="35,48 39,29 51,42" fill="#FBCFE8"/>
+            <polygon points="85,48 81,29 69,42" fill="#FBCFE8"/>
+            <circle cx="60" cy="64" r="31" fill="#FB923C"/>
+            <circle cx="48" cy="60" r="4.5" fill="#1E293B"/>
+            <circle cx="72" cy="60" r="4.5" fill="#1E293B"/>
+            <polygon points="60,66 56,71 64,71" fill="#FF5D8F"/>
+            <path d="M52 75C56 79 60 76 60 72C60 76 64 79 68 75" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="22" y1="64" x2="40" y2="66" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="22" y1="73" x2="40" y2="71" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="98" y1="64" x2="80" y2="66" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="98" y1="73" x2="80" y2="71" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`,
+        bird: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <ellipse cx="56" cy="66" rx="30" ry="24" fill="#38BDF8"/>
+            <polygon points="84,60 106,54 100,66 106,72 84,68" fill="#FACC15"/>
+            <polygon points="28,62 12,54 16,66 12,74 28,68" fill="#0284C7"/>
+            <circle cx="72" cy="57" r="4.5" fill="#0F172A"/>
+            <circle cx="73.5" cy="55.5" r="1.6" fill="#FFFFFF"/>
+            <path d="M40 64C48 52 64 52 68 66C58 74 44 72 40 64Z" fill="#0EA5E9"/>
+            <path d="M48 90V99M64 90V99" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`,
+        fish: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <polygon points="26,60 8,42 14,60 8,78" fill="#F97316"/>
+            <ellipse cx="62" cy="60" rx="34" ry="22" fill="#14B8A6"/>
+            <ellipse cx="66" cy="65" rx="18" ry="11" fill="#99F6E4"/>
+            <path d="M54 39C62 28 72 32 72 42" fill="#2DD4BF"/>
+            <circle cx="78" cy="54" r="4.5" fill="#0F172A"/>
+            <circle cx="79.5" cy="52.5" r="1.6" fill="#FFFFFF"/>
+            <path d="M84 64C81 67 77 67 75 64" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="102" cy="40" r="4" fill="#BAE6FD"/>
+            <circle cx="108" cy="28" r="2.8" fill="#BAE6FD"/>
+          </svg>`,
+        elephant: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <ellipse cx="30" cy="58" rx="16" ry="24" fill="#818CF8"/>
+            <ellipse cx="90" cy="58" rx="16" ry="24" fill="#818CF8"/>
+            <circle cx="60" cy="58" r="28" fill="#A5B4FC"/>
+            <path d="M60 66C60 88 74 96 86 88C90 85 88 79 83 81C76 85 69 79 69 66" stroke="#818CF8" stroke-width="11" stroke-linecap="round" fill="none"/>
+            <circle cx="49" cy="52" r="4" fill="#1E293B"/>
+            <circle cx="71" cy="52" r="4" fill="#1E293B"/>
+            <circle cx="50.2" cy="50.8" r="1.4" fill="#FFFFFF"/>
+            <circle cx="72.2" cy="50.8" r="1.4" fill="#FFFFFF"/>
+          </svg>`,
+        lion: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <circle cx="60" cy="60" r="40" fill="#EA580C"/>
+            <circle cx="60" cy="24" r="9" fill="#F97316"/>
+            <circle cx="92" cy="36" r="9" fill="#F97316"/>
+            <circle cx="98" cy="70" r="9" fill="#F97316"/>
+            <circle cx="78" cy="96" r="9" fill="#F97316"/>
+            <circle cx="42" cy="96" r="9" fill="#F97316"/>
+            <circle cx="22" cy="70" r="9" fill="#F97316"/>
+            <circle cx="28" cy="36" r="9" fill="#F97316"/>
+            <circle cx="60" cy="62" r="27" fill="#FACC15"/>
+            <circle cx="49" cy="58" r="4" fill="#1E293B"/>
+            <circle cx="71" cy="58" r="4" fill="#1E293B"/>
+            <polygon points="60,64 55,70 65,70" fill="#9A3412"/>
+            <path d="M51 74C55 79 60 76 60 72C60 76 65 79 69 74" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+
+        // Fruits
+        apple: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <circle cx="60" cy="66" r="35" fill="#EF4444"/>
+            <circle cx="46" cy="54" r="6.5" fill="#FCA5A5" opacity="0.65"/>
+            <path d="M60 32C60 20 68 14 74 14" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+            <path d="M60 26C72 18 86 24 84 34C74 36 65 32 60 26Z" fill="#22C55E"/>
+          </svg>`,
+        banana: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <path d="M24 82C56 92 86 68 94 24C98 20 105 24 103 30C95 82 58 106 20 92C16 90 18 81 24 82Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+            <path d="M96 24L103 19" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+            <path d="M22 87L15 92" stroke="#854D0E" stroke-width="5" stroke-linecap="round"/>
+          </svg>`,
+        orange_fruit: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <circle cx="60" cy="65" r="35" fill="#F97316"/>
+            <circle cx="46" cy="53" r="6" fill="#FDBA74" opacity="0.65"/>
+            <path d="M60 30V20" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 26C70 16 86 20 84 30C74 33 65 30 60 26Z" fill="#22C55E"/>
+          </svg>`,
+        grape: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <path d="M60 30C60 18 68 14 74 15" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M60 26C72 18 85 23 83 33C73 34 65 30 60 26Z" fill="#15803D"/>
+            <circle cx="44" cy="52" r="13" fill="#22C55E"/>
+            <circle cx="76" cy="52" r="13" fill="#22C55E"/>
+            <circle cx="60" cy="46" r="13" fill="#4ADE80"/>
+            <circle cx="48" cy="72" r="13" fill="#16A34A"/>
+            <circle cx="72" cy="72" r="13" fill="#16A34A"/>
+            <circle cx="60" cy="90" r="12" fill="#15803D"/>
+            <circle cx="41" cy="48" r="3" fill="#BBF7D0"/>
+          </svg>`,
+        strawberry: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <path d="M28 48C28 36 92 36 92 48C92 74 68 98 60 102C52 98 28 74 28 48Z" fill="#F43F5E"/>
+            <path d="M34 42L60 28L86 42L72 48L60 40L48 48L34 42Z" fill="#22C55E"/>
+            <circle cx="45" cy="56" r="2.3" fill="#FEF08A"/>
+            <circle cx="60" cy="54" r="2.3" fill="#FEF08A"/>
+            <circle cx="75" cy="56" r="2.3" fill="#FEF08A"/>
+            <circle cx="52" cy="68" r="2.3" fill="#FEF08A"/>
+            <circle cx="68" cy="68" r="2.3" fill="#FEF08A"/>
+            <circle cx="60" cy="82" r="2.3" fill="#FEF08A"/>
+          </svg>`,
+        mango: `
+          <svg viewBox="0 0 120 120" class="${sizeClass}" fill="none">
+            <defs>
+              <linearGradient id="mangoGrad" x1="25" y1="25" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22C55E"/>
+                <stop offset="50%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#F97316"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="60" cy="64" rx="28" ry="38" transform="rotate(-18 60 64)" fill="url(#mangoGrad)"/>
+            <path d="M72 26C78 16 88 15 92 18" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M75 24C84 16 96 20 94 30C85 32 79 28 75 24Z" fill="#16A34A"/>
+          </svg>`
+      };
+
+      return svgs[key] || svgs.apple;
+    }
+
+    /* =========================================================================
+       3. AUDIO & SPEECH SYNTHESIS ENGINE (WEB SPEECH API + SOUND FEEDBACK)
+       ========================================================================= */
+    function speakEnglish(text, rate = 0.82) {
+      if (!text) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = rate; // Calm, clear child-friendly pace
+          utterance.pitch = 1.08;
+
+          const voices = window.speechSynthesis.getVoices();
+          const preferredVoice =
+            voices.find(v => v.lang === 'en-US' && /natural|google|samantha|alex|aria/i.test(v.name)) ||
+            voices.find(v => v.lang.startsWith('en'));
+          if (preferredVoice) {
+            utterance.voice = preferredVoice;
+          }
+
+          window.speechSynthesis.speak(utterance);
+        } else {
+          playToneCue('neutral');
+        }
+      } catch (err) {
+        playToneCue('neutral');
+      }
+    }
+
+    // Load voices early when available
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // Gentle WebAudio celebration / feedback chime (no external sound URLs needed)
+    function playToneCue(type = 'success') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const notes = type === 'success'
+          ? [523.25, 659.25, 783.99]
+          : type === 'celebrate'
+          ? [523.25, 659.25, 783.99, 1046.5]
+          : [330, 277.18];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type === 'error' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.26);
+        });
+      } catch (_) {
+        // Ignore audio context errors if blocked before interaction
+      }
+    }
+
+    /* =========================================================================
+       4. LOCAL STORAGE PROGRESS TRACKER (NO PERSONAL DATA COLLECTED)
+       ========================================================================= */
+    const STORAGE_KEY = 'english_adventures_3ro_progress_v1';
+
+    function defaultProgress() {
+      return {
+        visitedModules: ['HOME'],
+        completedActivities: {
+          findTheColorDone: false,
+          guessTheAnimalDone: false,
+          whatFruitIsItDone: false,
+          listenPracticeCount: 0,
+          videoQuestionsDone: false,
+        },
+        playedGames: {
+          matchingDone: false,
+          completeWordDone: false,
+          listenChooseDone: false,
+          educaplayDone: false,
+        },
+        gameScores: {
+          findColor: 0,
+          guessAnimal: 0,
+          whatFruit: 0,
+          matching: 0,
+          completeWord: 0,
+          listenChoose: 0,
+          educaplay: 0,
+        },
+        finalEvaluation: {
+          completed: false,
+          score: 0,
+          total: 12,
+          byTopic: { colors: 0, animals: 0, fruits: 0 },
+          badge: ''
+        }
+      };
+    }
+
+    let state = {
+      currentSection: 'HOME',
+      progress: loadProgress(),
+      selectedAnimalId: 'dog',
+      // Game states
+      findColorIdx: 0,
+      findColorScore: 0,
+      findColorAnswered: false,
+
+      guessAnimalIdx: 0,
+      guessAnimalScore: 0,
+      guessAnimalAnswered: false,
+
+      whatFruitIdx: 0,
+      whatFruitScore: 0,
+      whatFruitAnswered: false,
+
+      listenFilter: 'ALL',
+      listenItemId: 'red',
+      listenRepeats: 0,
+      micStatusText: 'Pulsa el micrófono para practicar tu pronunciación en voz alta.',
+
+      videoAnswers: {},
+      videoChecked: false,
+
+      activeGameTab: 'MATCHING',
+      matchingSelectedLeft: null,
+      matchingMatchedIds: [],
+      matchingAttempts: 0,
+      matchingScore: 0,
+
+      completeWordIdx: 0,
+      completeWordScore: 0,
+      completeWordAttempts: 0,
+      completeWordFeedback: null,
+
+      listenChooseIdx: 0,
+      listenChooseScore: 0,
+      listenChooseAttempts: 0,
+      listenChooseFeedback: null,
+
+      finalAnswers: {},
+      finalSubmitted: false
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultProgress();
+        const parsed = JSON.parse(raw);
+        const base = defaultProgress();
+        return {
+          ...base,
+          ...parsed,
+          visitedModules: Array.isArray(parsed.visitedModules) ? parsed.visitedModules : base.visitedModules,
+          completedActivities: { ...base.completedActivities, ...(parsed.completedActivities || {}) },
+          playedGames: { ...base.playedGames, ...(parsed.playedGames || {}) },
+          gameScores: { ...base.gameScores, ...(parsed.gameScores || {}) },
+          finalEvaluation: { ...base.finalEvaluation, ...(parsed.finalEvaluation || {}) },
+        };
+      } catch (_) {
+        return defaultProgress();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (_) {
+        // Fallback if storage quota or restriction occurs
+      }
+      updateProgressUI();
+    }
+
+    function calculateProgressPercent() {
+      const p = state.progress;
+      // 8 modules (25%), 5 activities (25%), 3 games (25%), final evaluation (25%)
+      const modPct = Math.min(1, p.visitedModules.length / SECTIONS.length) * 25;
+
+      const actKeys = ['findTheColorDone', 'guessTheAnimalDone', 'whatFruitIsItDone', 'videoQuestionsDone'];
+      const actCount = actKeys.filter(k => p.completedActivities[k]).length + (p.completedActivities.listenPracticeCount >= 3 ? 1 : 0);
+      const actPct = (Math.min(5, actCount) / 5) * 25;
+
+      const gameKeys = ['matchingDone', 'completeWordDone', 'listenChooseDone', 'educaplayDone'];
+      const gameCount = gameKeys.filter(k => p.playedGames[k]).length;
+      const gamePct = (gameCount / 4) * 25;
+
+      const evalPct = p.finalEvaluation.completed ? 25 : 0;
+
+      return Math.round(modPct + actPct + gamePct + evalPct);
+    }
+
+    function updateProgressUI() {
+      const pct = calculateProgressPercent();
+      const bar = document.getElementById('header-progress-bar');
+      const label = document.getElementById('header-progress-pct');
+      if (bar) bar.style.width = `${pct}%`;
+      if (label) label.textContent = `${pct}%`;
+    }
+
+    function showToast(text, icon = '🌟') {
+      const banner = document.getElementById('toast-banner');
+      const iconEl = document.getElementById('toast-icon');
+      const textEl = document.getElementById('toast-text');
+      if (!banner || !iconEl || !textEl) return;
+      iconEl.textContent = icon;
+      textEl.textContent = text;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function triggerConfetti(count = 42) {
+      const layer = document.getElementById('confetti-layer');
+      if (!layer) return;
+      const colors = ['#FFD166', '#4CC9F0', '#FF5D8F', '#06D6A0', '#8338EC', '#FF8C42'];
+      layer.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const size = 8 + Math.random() * 10;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${size * 0.7}px`;
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+        piece.style.animationDelay = `${Math.random() * 0.35}s`;
+        layer.appendChild(piece);
+      }
+      setTimeout(() => {
+        layer.innerHTML = '';
+      }, 4000);
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & SECTION RENDERER
+       ========================================================================= */
+    function renderNav() {
+      const nav = document.getElementById('main-nav-list');
+      nav.innerHTML = SECTIONS.map(sec => {
+        const active = state.currentSection === sec.id;
+        const visited = state.progress.visitedModules.includes(sec.id);
+        return `
+          <button
+            data-nav="${sec.id}"
+            class="btn-pop shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-display font-semibold text-xs sm:text-sm transition border-2 ${
+              active
+                ? `bg-gradient-to-r ${sec.color} text-white border-slate-900/15 shadow-tactile-sm`
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+            }"
+          >
+            <span>${sec.emoji}</span>
+            <span>${sec.label}</span>
+            ${visited && !active ? '<span class="w-2 h-2 rounded-full bg-minty" title="Visitado"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+      });
+
+      const currentIdx = SECTIONS.findIndex(s => s.id === state.currentSection);
+      const backBtn = document.getElementById('step-back-btn');
+      const nextBtn = document.getElementById('step-next-btn');
+      const secLabel = document.getElementById('current-section-label');
+
+      if (backBtn) backBtn.disabled = currentIdx <= 0;
+      if (nextBtn) nextBtn.disabled = currentIdx >= SECTIONS.length - 1;
+      if (secLabel) secLabel.textContent = SECTIONS[currentIdx]?.label || 'HOME';
+    }
+
+    function navigateTo(sectionId) {
+      if (!SECTIONS.some(s => s.id === sectionId)) return;
+      state.currentSection = sectionId;
+      if (!state.progress.visitedModules.includes(sectionId)) {
+        state.progress.visitedModules.push(sectionId);
+        saveProgress();
+      }
+      renderNav();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('view-container');
+      container.classList.remove('animate-pop-in');
+      void container.offsetWidth;
+      container.classList.add('animate-pop-in');
+
+      switch (state.currentSection) {
+        case 'HOME':
+          container.innerHTML = renderHomeView();
+          bindHomeEvents();
+          break;
+        case 'COLORS':
+          container.innerHTML = renderColorsView();
+          bindColorsEvents();
+          break;
+        case 'ANIMALS':
+          container.innerHTML = renderAnimalsView();
+          bindAnimalsEvents();
+          break;
+        case 'FRUITS':
+          container.innerHTML = renderFruitsView();
+          bindFruitsEvents();
+          break;
+        case 'LISTEN_REPEAT':
+          container.innerHTML = renderListenRepeatView();
+          bindListenRepeatEvents();
+          break;
+        case 'VIDEO_TIME':
+          container.innerHTML = renderVideoTimeView();
+          bindVideoTimeEvents();
+          break;
+        case 'PLAY_LEARN':
+          container.innerHTML = renderPlayAndLearnView();
+          bindPlayAndLearnEvents();
+          break;
+        case 'FINAL_CHALLENGE':
+          container.innerHTML = renderFinalChallengeView();
+          bindFinalChallengeEvents();
+          break;
+        default:
+          container.innerHTML = renderHomeView();
+          bindHomeEvents();
+      }
+    }
+
+    /* =========================================================================
+       6. HOME SCREEN
+       ========================================================================= */
+    function renderHomeView() {
+      const pct = calculateProgressPercent();
+      return `
+        <section class="bg-white rounded-3xl border-4 border-sunny shadow-card p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Hero Text -->
+            <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 bg-amber-100 text-amber-900 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full border border-amber-300">
+                <span>🌟 ENGLISH ADVENTURES</span>
+                <span>•</span>
+                <span>LEARNING ENGLISH TOGETHER</span>
+              </div>
+
+              <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-7xl text-slate-900 leading-none tracking-tight">
+                LET'S <span class="text-transparent bg-clip-text bg-gradient-to-r from-berry via-tangerine to-grape">LEARN!</span>
+              </h1>
+
+              <div class="bg-skyplay/15 border-2 border-skyplay/40 rounded-2xl p-4">
+                <p class="font-display font-semibold text-xl sm:text-2xl text-slate-900">
+                  "¡Hola! Hoy vamos a aprender inglés jugando"
+                </p>
+                <p class="text-sm sm:text-base text-slate-700 mt-1 font-semibold">
+                  Explora <strong>Colors</strong>, <strong>Animals</strong> y <strong>Fruits</strong> con audio en inglés, juegos divertidos, video y tu reto final.
+                </p>
+              </div>
+
+              <!-- Topic Pills -->
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                <span class="px-3.5 py-1.5 rounded-xl bg-red-100 text-red-700 font-extrabold text-sm border border-red-200">🎨 Colors (6)</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200">🐾 Animals (6)</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-orange-100 text-orange-800 font-extrabold text-sm border border-orange-200">🍓 Fruits (6)</span>
+                <span class="px-3.5 py-1.5 rounded-xl bg-purple-100 text-purple-800 font-extrabold text-sm border border-purple-200">🎮 3 Juegos + Reto</span>
+              </div>
+
+              <!-- Big START LEARNING CTA + Progress Indicator -->
+              <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <button id="start-learning-btn" class="btn-pop w-full sm:w-auto bg-gradient-to-r from-minty via-emerald-500 to-teal-500 text-slate-950 font-display font-bold text-xl sm:text-2xl px-8 py-4 rounded-2xl border-2 border-emerald-700/20 shadow-tactile-lg flex items-center justify-center gap-3">
+                  <span>🚀 START LEARNING</span>
+                </button>
+
+                <div class="w-full sm:w-56 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 text-left">
+                  <div class="flex justify-between text-xs font-extrabold text-slate-700 mb-1">
+                    <span>Tu progreso actual</span>
+                    <span class="text-grape">${pct}%</span>
+                  </div>
+                  <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-sunny via-tangerine to-berry rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Illustrated Scene + Leo Mascot -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+              <div class="bg-gradient-to-b from-sky-50 to-amber-50 rounded-3xl p-4 border-2 border-slate-200/80 w-full flex flex-col items-center animate-float">
+                ${getIllustrationSVG('kids_scene')}
+              </div>
+
+              <!-- Mascot Leo Helper Card -->
+              <div class="mt-4 w-full bg-amber-50 border-2 border-sunny rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+                <div class="shrink-0 animate-wiggle">${getIllustrationSVG('leo', 'w-16 h-16')}</div>
+                <div>
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider bg-sunny text-slate-900 px-2 py-0.5 rounded-full">Guía Leo</span>
+                  <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">
+                    "¡Soy Leo! Toca cada tarjeta para escuchar su sonido en inglés y repite en voz alta."
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Module Cards Grid -->
+          <div class="mt-8 pt-6 border-t-2 border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            ${SECTIONS.slice(1).map(sec => `
+              <button data-quick-nav="${sec.id}" class="btn-pop bg-slate-50 hover:bg-white border-2 border-slate-200 hover:border-skyplay rounded-2xl p-3.5 text-left transition shadow-sm">
+                <div class="text-2xl mb-1">${sec.emoji}</div>
+                <div class="font-display font-bold text-slate-900 text-sm sm:text-base">${sec.label}</div>
+                <div class="text-xs text-slate-500 font-semibold">Ir a la sección →</div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function bindHomeEvents() {
+      document.getElementById('start-learning-btn')?.addEventListener('click', () => {
+        playToneCue('success');
+        showToast('¡Comenzamos con COLORS! Escucha y repite.', '🎨');
+        navigateTo('COLORS');
+      });
+
+      document.querySelectorAll('[data-quick-nav]').forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.quickNav));
+      });
+    }
+
+    /* =========================================================================
+       7. COLORS MODULE + "FIND THE COLOR" ACTIVITY
+       ========================================================================= */
+    function renderColorsView() {
+      const targetColor = COLORS_DATA[state.findColorIdx % COLORS_DATA.length];
+      // Build 4 choices including targetColor
+      const optionIds = buildChoices(COLORS_DATA.map(c => c.id), targetColor.id, 4);
+
+      return `
+        <div class="space-y-8">
+          <!-- Module Banner -->
+          <div class="bg-white rounded-3xl border-4 border-berry/30 shadow-card p-5 sm:p-7 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div>
+              <span class="inline-block bg-berry/15 text-berry font-extrabold text-xs uppercase px-3 py-1 rounded-full">Módulo 1 • Vocabulario</span>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 mt-1">🎨 COLORS — Los Colores</h2>
+              <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+                Observa el objeto de cada color, lee su pronunciación sencilla y pulsa el botón de audio para escuchar en inglés.
+              </p>
+            </div>
+            <button id="play-all-colors-btn" class="btn-pop shrink-0 bg-gradient-to-r from-berry to-rose-500 text-white font-display font-semibold px-5 py-3 rounded-2xl shadow-tactile-sm flex items-center gap-2">
+              <span>🔊</span>
+              <span>Escuchar todos</span>
+            </button>
+          </div>
+
+          <!-- 6 Interactive Color Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${COLORS_DATA.map(item => `
+              <article class="bg-white rounded-3xl border-2 ${item.cardBorder} shadow-card p-5 flex flex-col justify-between hover:-translate-y-1 transition-transform">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${item.badgeBg}">
+                      ${item.word} – ${item.translation.toUpperCase()}
+                    </span>
+                    <span class="w-6 h-6 rounded-full border-2 border-white shadow" style="background:${item.hex}"></span>
+                  </div>
+
+                  <!-- Illustrated Object -->
+                  <div class="bg-slate-50 rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-100">
+                    ${getIllustrationSVG(item.id, 'w-24 h-24')}
+                    <span class="mt-2 text-xs font-bold text-slate-500">${item.objectName}</span>
+                  </div>
+
+                  <!-- Word, Translation & Simple Pronunciation -->
+                  <div class="mt-4 text-center">
+                    <h3 class="font-display font-bold text-3xl text-slate-900">${item.word}</h3>
+                    <p class="text-sm font-extrabold text-slate-600">Español: <span class="text-slate-900">${item.translation}</span></p>
+                    <p class="text-xs font-bold text-grape bg-purple-50 inline-block px-3 py-1 rounded-full mt-1.5">
+                      Pronunciación: "${item.phonetic}"
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Model Sentence + Audio Buttons -->
+                <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                  <div class="bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="font-display font-semibold text-slate-900 text-base">"${item.sentence}"</p>
+                      <p class="text-xs text-slate-600 font-semibold">${item.sentenceEs}</p>
+                    </div>
+                    <button data-speak-sentence="${item.sentence}" class="btn-pop shrink-0 bg-sunny hover:bg-amber-300 text-slate-900 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow-tactile-sm" title="Escuchar frase">
+                      💬🔊
+                    </button>
+                  </div>
+
+                  <button data-speak-word="${item.word}" class="btn-pop w-full bg-skyplay hover:bg-sky-400 text-slate-950 font-display font-bold text-base py-2.5 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                    <span>🔊</span>
+                    <span>Escuchar "${item.word}"</span>
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <!-- ACTIVITY: FIND THE COLOR -->
+          <section id="find-color-activity" class="bg-white rounded-3xl border-4 border-sunny shadow-card p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-slate-100">
+              <div>
+                <span class="bg-sunny text-slate-900 font-extrabold text-xs uppercase px-3 py-1 rounded-full">Actividad Interactiva</span>
+                <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">🎯 FIND THE COLOR</h3>
+                <p class="text-sm text-slate-600 font-semibold">Observa el objeto y responde: <strong>"What color is it?"</strong></p>
+              </div>
+              <div class="bg-slate-100 px-4 py-2 rounded-2xl border border-slate-200 text-right">
+                <div class="text-[11px] font-extrabold text-slate-500 uppercase">Puntos</div>
+                <div id="find-color-score-display" class="font-display font-bold text-2xl text-grape">${state.findColorScore}</div>
+              </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="bg-gradient-to-br from-slate-50 to-amber-50/60 rounded-3xl p-6 border-2 border-slate-200 flex flex-col items-center justify-center">
+                <div class="animate-float">${getIllustrationSVG(targetColor.id, 'w-32 h-32')}</div>
+                <p class="font-display font-bold text-xl text-slate-800 mt-4">"What color is it?"</p>
+                <p class="text-xs font-bold text-slate-500">¿De qué color es este objeto?</p>
+              </div>
+
+              <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                  ${optionIds.map(optId => {
+                    const cObj = COLORS_DATA.find(c => c.id === optId);
+                    return `
+                      <button
+                        data-color-choice="${cObj.id}"
+                        class="btn-pop bg-white hover:bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 shadow-tactile-sm flex items-center gap-3 text-left"
+                      >
+                        <span class="w-7 h-7 rounded-full border-2 border-slate-800/15 shrink-0" style="background:${cObj.hex}"></span>
+                        <div>
+                          <div class="font-display font-bold text-lg text-slate-900">${cObj.word}</div>
+                          <div class="text-xs font-bold text-slate-500">${cObj.translation}</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div id="find-color-feedback" class="min-h-[54px] rounded-2xl p-3.5 bg-slate-50 border border-slate-200 font-bold text-sm text-slate-700 flex items-center">
+                  Elige el color correcto en inglés.
+                </div>
+
+                <button id="find-color-next-btn" class="btn-pop bg-grape hover:bg-purple-700 text-white font-display font-semibold px-5 py-2.5 rounded-2xl shadow-tactile-sm">
+                  Siguiente objeto ➡️
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindColorsEvents() {
+      document.querySelectorAll('[data-speak-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = btn.dataset.speakWord;
+          speakEnglish(w, 0.8);
+          showToast(`Pronunciando: ${w}`, '🔊');
+        });
+      });
+
+      document.querySelectorAll('[data-speak-sentence]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.speakSentence;
+          speakEnglish(s, 0.82);
+          showToast(`Frase: "${s}"`, '💬');
+        });
+      });
+
+      document.getElementById('play-all-colors-btn')?.addEventListener('click', () => {
+        const list = COLORS_DATA.map(c => c.word).join(', ');
+        speakEnglish(list, 0.75);
+        showToast('Escuchando todos los colores...', '🎨');
+      });
+
+      const target = COLORS_DATA[state.findColorIdx % COLORS_DATA.length];
+      document.querySelectorAll('[data-color-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.findColorAnswered) return;
+          state.findColorAnswered = true;
+          const chosenId = btn.dataset.colorChoice;
+          const fb = document.getElementById('find-color-feedback');
+
+          if (chosenId === target.id) {
+            state.findColorScore += 10;
+            state.progress.gameScores.findColor = Math.max(state.progress.gameScores.findColor, state.findColorScore);
+            state.progress.completedActivities.findTheColorDone = true;
+            saveProgress();
+            document.getElementById('find-color-score-display').textContent = state.findColorScore;
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-minty', 'bg-emerald-50');
+            fb.className = 'min-h-[54px] rounded-2xl p-3.5 bg-emerald-100 border-2 border-minty font-extrabold text-sm text-emerald-950 flex items-center';
+            fb.textContent = `¡Muy bien! It is ${target.word} (${target.translation}). "${target.sentence}".`;
+            speakEnglish(`Yes! It is ${target.word}. ${target.sentence}`, 0.82);
+            playToneCue('success');
+            triggerConfetti(24);
+          } else {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-rose-400', 'bg-rose-50');
+            fb.className = 'min-h-[54px] rounded-2xl p-3.5 bg-rose-100 border-2 border-rose-300 font-extrabold text-sm text-rose-950 flex items-center';
+            fb.textContent = `¡Casi! La respuesta correcta es ${target.word} (${target.translation}).`;
+            speakEnglish(`It is ${target.word}`, 0.8);
+            playToneCue('error');
+          }
+        });
+      });
+
+      document.getElementById('find-color-next-btn')?.addEventListener('click', () => {
+        state.findColorIdx = (state.findColorIdx + 1) % COLORS_DATA.length;
+        state.findColorAnswered = false;
+        renderCurrentView();
+      });
+    }
+
+    /* =========================================================================
+       8. ANIMALS MODULE + "GUESS THE ANIMAL" GAME
+       ========================================================================= */
+    function renderAnimalsView() {
+      const selected = ANIMALS_DATA.find(a => a.id === state.selectedAnimalId) || ANIMALS_DATA[0];
+      const mysteryAnimal = ANIMALS_DATA[state.guessAnimalIdx % ANIMALS_DATA.length];
+      const threeOptions = buildChoices(ANIMALS_DATA.map(a => a.id), mysteryAnimal.id, 3);
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl border-4 border-minty/40 shadow-card p-5 sm:p-7">
+            <span class="inline-block bg-minty/20 text-emerald-900 font-extrabold text-xs uppercase px-3 py-1 rounded-full">Módulo 2 • Galería Interactiva</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 mt-1">🐾 ANIMALS — Los Animales</h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+              Toca cualquier animal de la galería para ver su nombre, traducción, pronunciación sencilla y frase modelo con audio.
+            </p>
+          </div>
+
+          <!-- Visual Gallery + Spotlight Panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 6 Animals Gallery -->
+            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
+              ${ANIMALS_DATA.map(animal => {
+                const isSelected = animal.id === selected.id;
+                return `
+                  <button
+                    data-select-animal="${animal.id}"
+                    class="btn-pop bg-gradient-to-b ${animal.cardBg} rounded-3xl p-4 border-2 ${
+                      isSelected ? 'border-slate-900 ring-4 ring-sunny/60 shadow-tactile' : 'shadow-card opacity-95 hover:opacity-100'
+                    } flex flex-col items-center text-center"
+                  >
+                    ${getIllustrationSVG(animal.id, 'w-20 h-20')}
+                    <span class="font-display font-bold text-xl text-slate-900 mt-2">${animal.word}</span>
+                    <span class="text-xs font-extrabold text-slate-600">${animal.translation}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Selected Animal Detail Card -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border-4 border-skyplay/40 shadow-card p-6 text-center space-y-4">
+              <div class="inline-block bg-skyplay/20 text-sky-900 font-extrabold text-xs uppercase px-3 py-1 rounded-full">
+                Ficha seleccionada
+              </div>
+
+              <div class="bg-slate-50 rounded-3xl p-5 border border-slate-200 flex justify-center animate-float">
+                ${getIllustrationSVG(selected.id, 'w-32 h-32')}
+              </div>
+
+              <div>
+                <h3 class="font-display font-bold text-4xl text-slate-900">${selected.word}</h3>
+                <p class="text-lg font-extrabold text-grape mt-0.5">Traducción: ${selected.translation}</p>
+                <p class="text-xs font-bold text-slate-600 bg-slate-100 inline-block px-3 py-1 rounded-full mt-2">
+                  Pronunciación: "${selected.phonetic}"
+                </p>
+              </div>
+
+              <div class="bg-amber-50 border-2 border-sunny rounded-2xl p-4">
+                <p class="font-display font-bold text-xl text-slate-900">"${selected.sentence}"</p>
+                <p class="text-sm font-semibold text-slate-600">${selected.sentenceEs}</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <button id="animal-audio-word" class="btn-pop bg-skyplay hover:bg-sky-400 text-slate-950 font-display font-bold py-3 px-4 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                  <span>🔊</span>
+                  <span>Escuchar</span>
+                </button>
+                <button id="animal-audio-repeat" class="btn-pop bg-sunny hover:bg-amber-300 text-slate-900 font-display font-bold py-3 px-4 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                  <span>🔁</span>
+                  <span>Repetir frase</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GAME: GUESS THE ANIMAL (3 Choices) -->
+          <section class="bg-white rounded-3xl border-4 border-minty shadow-card p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-slate-100">
+              <div>
+                <span class="bg-minty text-slate-950 font-extrabold text-xs uppercase px-3 py-1 rounded-full">Juego de Animales</span>
+                <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">🎲 GUESS THE ANIMAL</h3>
+                <p class="text-sm text-slate-600 font-semibold">Mira la imagen y responde: <strong>"What animal is it?"</strong></p>
+              </div>
+              <div class="bg-slate-100 px-4 py-2 rounded-2xl border border-slate-200 text-right">
+                <div class="text-[11px] font-extrabold text-slate-500 uppercase">Puntuación</div>
+                <div id="guess-animal-score" class="font-display font-bold text-2xl text-emerald-700">${state.guessAnimalScore}</div>
+              </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="bg-emerald-50/70 rounded-3xl p-6 border-2 border-emerald-200 flex flex-col items-center">
+                ${getIllustrationSVG(mysteryAnimal.id, 'w-32 h-32')}
+                <p class="font-display font-bold text-xl text-slate-900 mt-3">"What animal is it?"</p>
+                <p class="text-xs font-bold text-slate-500">Selecciona una de las 3 opciones</p>
+              </div>
+
+              <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  ${threeOptions.map(optId => {
+                    const aObj = ANIMALS_DATA.find(a => a.id === optId);
+                    return `
+                      <button
+                        data-guess-animal="${aObj.id}"
+                        class="btn-pop bg-white hover:bg-emerald-50 border-2 border-slate-200 rounded-2xl p-4 shadow-tactile-sm text-center"
+                      >
+                        <div class="font-display font-bold text-xl text-slate-900">${aObj.word}</div>
+                        <div class="text-xs font-bold text-slate-500">${aObj.translation}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div id="guess-animal-feedback" class="min-h-[54px] rounded-2xl p-3.5 bg-slate-50 border border-slate-200 font-bold text-sm text-slate-700 flex items-center">
+                  ¡Adivina qué animal aparece en la imagen!
+                </div>
+
+                <button id="guess-animal-next" class="btn-pop bg-minty hover:bg-emerald-400 text-slate-950 font-display font-bold px-5 py-2.5 rounded-2xl shadow-tactile-sm">
+                  Siguiente animal ➡️
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindAnimalsEvents() {
+      const selected = ANIMALS_DATA.find(a => a.id === state.selectedAnimalId) || ANIMALS_DATA[0];
+
+      document.querySelectorAll('[data-select-animal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedAnimalId = btn.dataset.selectAnimal;
+          const found = ANIMALS_DATA.find(a => a.id === state.selectedAnimalId);
+          if (found) {
+            speakEnglish(`${found.word}. ${found.sentence}`, 0.82);
+          }
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('animal-audio-word')?.addEventListener('click', () => {
+        speakEnglish(selected.word, 0.8);
+        showToast(`Escuchando: ${selected.word}`, '🔊');
+      });
+
+      document.getElementById('animal-audio-repeat')?.addEventListener('click', () => {
+        speakEnglish(selected.sentence, 0.82);
+        showToast(`Repitiendo: "${selected.sentence}"`, '🔁');
+      });
+
+      const mystery = ANIMALS_DATA[state.guessAnimalIdx % ANIMALS_DATA.length];
+      document.querySelectorAll('[data-guess-animal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.guessAnimalAnswered) return;
+          state.guessAnimalAnswered = true;
+          const chosen = btn.dataset.guessAnimal;
+          const fb = document.getElementById('guess-animal-feedback');
+
+          if (chosen === mystery.id) {
+            state.guessAnimalScore += 10;
+            state.progress.gameScores.guessAnimal = Math.max(state.progress.gameScores.guessAnimal, state.guessAnimalScore);
+            state.progress.completedActivities.guessTheAnimalDone = true;
+            saveProgress();
+            document.getElementById('guess-animal-score').textContent = state.guessAnimalScore;
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-minty', 'bg-emerald-100');
+            fb.className = 'min-h-[54px] rounded-2xl p-3.5 bg-emerald-100 border-2 border-minty font-extrabold text-sm text-emerald-950 flex items-center';
+            fb.textContent = `¡Genial! It is a ${mystery.word} (${mystery.translation}) — "${mystery.sentence}".`;
+            speakEnglish(`It is a ${mystery.word}. ${mystery.sentence}`, 0.82);
+            playToneCue('success');
+            triggerConfetti(24);
+          } else {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-rose-400', 'bg-rose-100');
+            fb.className = 'min-h-[54px] rounded-2xl p-3.5 bg-rose-100 border-2 border-rose-300 font-extrabold text-sm text-rose-950 flex items-center';
+            fb.textContent = `¡Inténtalo de nuevo la próxima! Es ${mystery.word} (${mystery.translation}).`;
+            speakEnglish(`It is a ${mystery.word}`, 0.8);
+            playToneCue('error');
+          }
+        });
+      });
+
+      document.getElementById('guess-animal-next')?.addEventListener('click', () => {
+        state.guessAnimalIdx = (state.guessAnimalIdx + 1) % ANIMALS_DATA.length;
+        state.guessAnimalAnswered = false;
+        renderCurrentView();
+      });
+    }
+
+    /* =========================================================================
+       9. FRUITS MODULE + "WHAT FRUIT IS IT?" GAME
+       ========================================================================= */
+    function renderFruitsView() {
+      const mysteryFruit = FRUITS_DATA[state.whatFruitIdx % FRUITS_DATA.length];
+      const options = buildChoices(FRUITS_DATA.map(f => f.id), mysteryFruit.id, 4);
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl border-4 border-tangerine/40 shadow-card p-5 sm:p-7">
+            <span class="inline-block bg-tangerine/20 text-orange-900 font-extrabold text-xs uppercase px-3 py-1 rounded-full">Módulo 3 • Frutas Dulces</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 mt-1">🍓 FRUITS — Las Frutas</h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+              Conoce las seis frutas de tu guía, escucha su pronunciación en inglés y practica frases como <em>"A red apple"</em> o <em>"A sweet mango"</em>.
+            </p>
+          </div>
+
+          <!-- 6 Fruit Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${FRUITS_DATA.map(fruit => `
+              <article class="bg-white rounded-3xl border-2 ${fruit.cardBg.split(' ').pop()} shadow-card p-5 flex flex-col justify-between hover:-translate-y-1 transition-transform">
+                <div>
+                  <div class="bg-gradient-to-b ${fruit.cardBg} rounded-2xl p-4 flex flex-col items-center justify-center border border-slate-100">
+                    ${getIllustrationSVG(fruit.id, 'w-24 h-24')}
+                  </div>
+
+                  <div class="mt-4 text-center">
+                    <h3 class="font-display font-bold text-3xl text-slate-900">${fruit.word}</h3>
+                    <p class="text-sm font-extrabold text-slate-600">Español: <span class="text-slate-900">${fruit.translation}</span></p>
+                    <p class="text-xs font-bold text-orange-800 bg-orange-100 inline-block px-3 py-1 rounded-full mt-1.5">
+                      Pronunciación: "${fruit.phonetic}"
+                    </p>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                  <div class="bg-amber-50/90 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div>
+                      <p class="font-display font-semibold text-slate-900 text-base">"${fruit.sentence}"</p>
+                      <p class="text-xs text-slate-600 font-semibold">${fruit.sentenceEs}</p>
+                    </div>
+                    <button data-fruit-audio="${fruit.sentence}" class="btn-pop shrink-0 bg-sunny hover:bg-amber-300 text-slate-900 font-extrabold text-xs px-2.5 py-2 rounded-xl shadow-tactile-sm">
+                      🔊
+                    </button>
+                  </div>
+
+                  <button data-fruit-audio="${fruit.speechWord || fruit.word}" class="btn-pop w-full bg-tangerine hover:bg-orange-500 text-white font-display font-bold text-base py-2.5 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                    <span>🍓</span>
+                    <span>Escuchar "${fruit.word}"</span>
+                  </button>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <!-- GAME: WHAT FRUIT IS IT? -->
+          <section class="bg-white rounded-3xl border-4 border-tangerine shadow-card p-5 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-slate-100">
+              <div>
+                <span class="bg-tangerine text-white font-extrabold text-xs uppercase px-3 py-1 rounded-full">Juego de Frutas</span>
+                <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">🍉 WHAT FRUIT IS IT?</h3>
+                <p class="text-sm text-slate-600 font-semibold">Mira la fruta ilustrada e identifica su nombre en inglés.</p>
+              </div>
+              <div class="bg-slate-100 px-4 py-2 rounded-2xl border border-slate-200 text-right">
+                <div class="text-[11px] font-extrabold text-slate-500 uppercase">Puntos</div>
+                <div id="what-fruit-score" class="font-display font-bold text-2xl text-orange-600">${state.whatFruitScore}</div>
+              </div>
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+              <div class="bg-orange-50/70 rounded-3xl p-6 border-2 border-orange-200 flex flex-col items-center">
+                <div class="animate-float">${getIllustrationSVG(mysteryFruit.id, 'w-32 h-32')}</div>
+                <p class="font-display font-bold text-xl text-slate-900 mt-3">"What fruit is it?"</p>
+                <p class="text-xs font-bold text-slate-500">¿Qué fruta es?</p>
+              </div>
+
+              <div class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                  ${options.map(optId => {
+                    const fObj = FRUITS_DATA.find(f => f.id === optId);
+                    return `
+                      <button
+                        data-fruit-guess="${fObj.id}"
+                        class="btn-pop bg-white hover:bg-orange-50 border-2 border-slate-200 rounded-2xl p-3.5 shadow-tactile-sm text-left"
+                      >
+                        <div class="font-display font-bold text-lg text-slate-900">${fObj.word}</div>
+                        <div class="text-xs font-bold text-slate-500">${fObj.translation}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div id="what-fruit-feedback" class="min-h-[54px] rounded-2xl p-3.5 bg-slate-50 border border-slate-200 font-bold text-sm text-slate-700 flex items-center">
+                  Selecciona la fruta correcta.
+                </div>
+
+                <button id="what-fruit-next" class="btn-pop bg-tangerine hover:bg-orange-500 text-white font-display font-bold px-5 py-2.5 rounded-2xl shadow-tactile-sm">
+                  Siguiente fruta ➡️
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindFruitsEvents() {
+      document.querySelectorAll('[data-fruit-audio]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const phrase = btn.dataset.fruitAudio;
+          speakEnglish(phrase, 0.82);
+          showToast(`Escuchando: "${phrase}"`, '🍓');
+        });
+      });
+
+      const mystery = FRUITS_DATA[state.whatFruitIdx % FRUITS_DATA.length];
+      document.querySelectorAll('[data-fruit-guess]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.whatFruitAnswered) return;
+          state.whatFruitAnswered = true;
+          const chosen = btn.dataset.fruitGuess;
+          const fb = document.getElementById('what-fruit-feedback');
+
+          if (chosen === mystery.id) {
+            state.whatFruitScore += 10;
+            state.progress.gameScores.whatFruit = Math.max(state.progress.gameScores.whatFruit, state.whatFruitScore);
+            state.progress.completedActivities.whatFruitIsItDone = true;
+            saveProgress();
+            document.getElementById('what-fruit-score').textContent = state.whatFruitScore;
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-minty', 'bg-emerald-100');
+            fb.className = 'min-h-[54px] rounded-2xl p-3.5 bg-emerald-100 border-2 border-minty font-extrabold text-sm text-emerald-950 flex items-center';
+            fb.textContent = `¡Excelente! It is a ${mystery.word} (${mystery.translation}) — "${mystery.sentence}".`;
+            speakEnglish(`It is a ${mystery.speechWord || mystery.word}. ${mystery.sentence}`, 0.82);
+            playToneCue('success');
+            triggerConfetti(24);
+          } else {
+            btn.classList.remove('border-slate-200');
+            btn.classList.add('border-rose-400', 'bg-rose-100');
+            fb.className = 'min-h-[54px] rounded-2xl p-3.5 bg-rose-100 border-2 border-rose-300 font-extrabold text-sm text-rose-950 flex items-center';
+            fb.textContent = `¡Buen intento! Es ${mystery.word} (${mystery.translation}).`;
+            speakEnglish(`It is a ${mystery.speechWord || mystery.word}`, 0.8);
+            playToneCue('error');
+          }
+        });
+      });
+
+      document.getElementById('what-fruit-next')?.addEventListener('click', () => {
+        state.whatFruitIdx = (state.whatFruitIdx + 1) % FRUITS_DATA.length;
+        state.whatFruitAnswered = false;
+        renderCurrentView();
+      });
+    }
+
+    /* =========================================================================
+       10. LISTEN AND REPEAT STUDIO (WITH WEB SPEECH RECOGNITION SUPPORT)
+       ========================================================================= */
+    function getAllVocabItems() {
+      const c = COLORS_DATA.map(x => ({ ...x, category: 'COLORS', speakText: x.word }));
+      const a = ANIMALS_DATA.map(x => ({ ...x, category: 'ANIMALS', speakText: x.word }));
+      const f = FRUITS_DATA.map(x => ({ ...x, category: 'FRUITS', speakText: x.speechWord || x.word }));
+      return [...c, ...a, ...f];
+    }
+
+    function renderListenRepeatView() {
+      const all = getAllVocabItems();
+      const filtered = state.listenFilter === 'ALL'
+        ? all
+        : all.filter(item => item.category === state.listenFilter);
+
+      const current = filtered.find(i => i.id === state.listenItemId) || filtered[0] || all[0];
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl border-4 border-skyplay/40 shadow-card p-5 sm:p-7">
+            <span class="inline-block bg-skyplay/20 text-sky-900 font-extrabold text-xs uppercase px-3 py-1 rounded-full">Módulo 4 • Pronunciación en Voz Alta</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 mt-1">🎙️ LISTEN AND REPEAT</h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+              Consejo de la guía: habla despacio y sin apuro. Escucha primero, aplaude las sílabas en palabras largas (como <em>ba-ná-na</em>, <em>é-le-fant</em> o <em>stró-be-ri</em>) y repítela tantas veces como quieras.
+            </p>
+
+            <!-- Category Filter Pills -->
+            <div class="mt-4 flex flex-wrap gap-2">
+              ${['ALL', 'COLORS', 'ANIMALS', 'FRUITS'].map(cat => `
+                <button data-listen-filter="${cat}" class="btn-pop px-4 py-2 rounded-xl font-display font-semibold text-sm border-2 ${
+                  state.listenFilter === cat
+                    ? 'bg-skyplay text-slate-950 border-sky-600/30 shadow-tactile-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }">
+                  ${cat === 'ALL' ? '✨ Todas (18)' : cat}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Word Selector List -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-slate-200 shadow-card p-4 max-h-[480px] overflow-y-auto">
+              <div class="text-xs font-extrabold uppercase text-slate-400 px-2 pb-2">Elige una palabra para practicar</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
+                ${filtered.map(item => {
+                  const active = item.id === current.id;
+                  return `
+                    <button data-pick-listen="${item.id}" class="btn-pop p-2.5 rounded-2xl border-2 text-left flex items-center gap-2.5 ${
+                      active ? 'bg-amber-50 border-sunny shadow-tactile-sm' : 'bg-slate-50 border-slate-200 hover:bg-white'
+                    }">
+                      ${getIllustrationSVG(item.id, 'w-10 h-10 shrink-0')}
+                      <div class="min-w-0">
+                        <div class="font-display font-bold text-sm text-slate-900 truncate">${item.word}</div>
+                        <div class="text-[11px] font-bold text-slate-500 truncate">${item.translation}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right Pronunciation Booth -->
+            <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-sunny shadow-card p-6 flex flex-col items-center text-center justify-between space-y-5">
+              <div class="w-full flex items-center justify-between text-xs font-extrabold text-slate-500">
+                <span class="bg-slate-100 px-3 py-1 rounded-full">${current.category}</span>
+                <span class="bg-minty/20 text-emerald-900 px-3 py-1 rounded-full">Repeticiones hoy: <strong id="listen-repeat-count">${state.listenRepeats}</strong></span>
+              </div>
+
+              <div class="bg-gradient-to-b from-sky-50 to-amber-50 rounded-3xl p-5 border-2 border-slate-100 animate-float">
+                ${getIllustrationSVG(current.id, 'w-32 h-32')}
+              </div>
+
+              <div>
+                <div class="font-display font-bold text-4xl sm:text-5xl text-slate-900 tracking-wide">${current.word}</div>
+                <p class="text-base font-extrabold text-grape mt-1">${current.translation} • Pronunciación: "${current.phonetic}"</p>
+                <p class="text-sm font-extrabold text-sky-800 bg-sky-50 border border-sky-200 inline-block px-4 py-1.5 rounded-full mt-2">
+                  👏 Sílabas: ${current.syllables}
+                </p>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-2 max-w-md mx-auto">
+                  💡 ${current.tip}
+                </p>
+              </div>
+
+              <!-- Listen, Repeat, and Voice Practice Buttons -->
+              <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button id="lr-listen-btn" class="btn-pop bg-skyplay hover:bg-sky-400 text-slate-950 font-display font-bold py-3.5 px-4 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                  <span>🔊</span>
+                  <span>Escuchar</span>
+                </button>
+
+                <button id="lr-repeat-btn" class="btn-pop bg-sunny hover:bg-amber-300 text-slate-900 font-display font-bold py-3.5 px-4 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                  <span>🔁</span>
+                  <span>Repetir</span>
+                </button>
+
+                <button id="lr-mic-btn" class="btn-pop bg-gradient-to-r from-berry to-rose-500 text-white font-display font-bold py-3.5 px-4 rounded-2xl shadow-tactile-sm flex items-center justify-center gap-2">
+                  <span>🎤</span>
+                  <span>Hablar</span>
+                </button>
+              </div>
+
+              <!-- Mic / Practice Feedback Box -->
+              <div id="lr-mic-status" class="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-slate-700">
+                ${state.micStatusText}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindListenRepeatEvents() {
+      const all = getAllVocabItems();
+      const filtered = state.listenFilter === 'ALL'
+        ? all
+        : all.filter(item => item.category === state.listenFilter);
+      const current = filtered.find(i => i.id === state.listenItemId) || filtered[0] || all[0];
+
+      document.querySelectorAll('[data-listen-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.listenFilter = btn.dataset.listenFilter;
+          renderCurrentView();
+        });
+      });
+
+      document.querySelectorAll('[data-pick-listen]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.listenItemId = btn.dataset.pickListen;
+          const picked = all.find(x => x.id === state.listenItemId);
+          if (picked) {
+            speakEnglish(picked.speakText, 0.78);
+            recordListenPractice();
+          }
+          renderCurrentView();
+        });
+      });
+
+      const triggerAudio = (label) => {
+        speakEnglish(current.speakText, 0.76);
+        state.listenRepeats += 1;
+        recordListenPractice();
+        const cntEl = document.getElementById('listen-repeat-count');
+        if (cntEl) cntEl.textContent = state.listenRepeats;
+        showToast(`${label}: ${current.word} (${current.phonetic})`, '🔊');
+      };
+
+      document.getElementById('lr-listen-btn')?.addEventListener('click', () => triggerAudio('Escuchando'));
+      document.getElementById('lr-repeat-btn')?.addEventListener('click', () => triggerAudio('Repitiendo'));
+
+      document.getElementById('lr-mic-btn')?.addEventListener('click', () => {
+        const micBtn = document.getElementById('lr-mic-btn');
+        const statusBox = document.getElementById('lr-mic-status');
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        recordListenPractice();
+
+        if (!SpeechRec) {
+          state.micStatusText = `¡Muy bien! Practicaste diciendo "${current.word}" (${current.phonetic}) en voz alta. Pulsa Escuchar para comparar.`;
+          if (statusBox) {
+            statusBox.className = 'w-full bg-amber-50 border-2 border-sunny rounded-2xl p-3.5 text-xs sm:text-sm font-extrabold text-amber-950';
+            statusBox.textContent = state.micStatusText;
+          }
+          playToneCue('success');
+          return;
+        }
+
+        try {
+          const rec = new SpeechRec();
+          rec.lang = 'en-US';
+          rec.interimResults = false;
+          rec.maxAlternatives = 3;
+
+          micBtn.classList.add('mic-recording');
+          statusBox.className = 'w-full bg-rose-50 border-2 border-berry rounded-2xl p-3.5 text-xs sm:text-sm font-extrabold text-rose-900';
+          statusBox.textContent = `🎤 Escuchando tu voz... Di "${current.word}" claramente.`;
+
+          rec.onresult = (event) => {
+            const spokenList = Array.from(event.results[0]).map(r => r.transcript.toLowerCase().trim());
+            const targetLower = current.speakText.toLowerCase();
+            const matched = spokenList.some(s => s.includes(targetLower) || targetLower.includes(s));
+
+            if (matched) {
+              state.micStatusText = `🌟 ¡Excelente pronunciación! Escuchamos "${spokenList[0]}" para ${current.word}.`;
+              statusBox.className = 'w-full bg-emerald-100 border-2 border-minty rounded-2xl p-3.5 text-xs sm:text-sm font-extrabold text-emerald-950';
+              playToneCue('success');
+              triggerConfetti(20);
+            } else {
+              state.micStatusText = `👏 Escuchamos "${spokenList[0]}". ¡Buen intento! Intenta decir "${current.word}" (${current.phonetic}) de nuevo.`;
+              statusBox.className = 'w-full bg-amber-100 border-2 border-sunny rounded-2xl p-3.5 text-xs sm:text-sm font-extrabold text-amber-950';
+            }
+            statusBox.textContent = state.micStatusText;
+          };
+
+          rec.onerror = () => {
+            state.micStatusText = `💡 No se pudo activar el micrófono automáticamente. ¡Di "${current.word}" en voz alta y pulsa Repetir para practicar!`;
+            statusBox.className = 'w-full bg-sky-50 border-2 border-skyplay rounded-2xl p-3.5 text-xs sm:text-sm font-bold text-sky-950';
+            statusBox.textContent = state.micStatusText;
+          };
+
+          rec.onend = () => {
+            micBtn.classList.remove('mic-recording');
+          };
+
+          rec.start();
+        } catch (_) {
+          micBtn.classList.remove('mic-recording');
+          state.micStatusText = `¡Genial! Practicaste "${current.word}" en voz alta. Sigue repitiendo con confianza.`;
+          statusBox.textContent = state.micStatusText;
+        }
+      });
+    }
+
+    function recordListenPractice() {
+      state.progress.completedActivities.listenPracticeCount = (state.progress.completedActivities.listenPracticeCount || 0) + 1;
+      saveProgress();
+    }
+
+    /* =========================================================================
+       11. VIDEO TIME (ENGLISH TREE TV - 5kjTGfLcS3c + 3 COMPREHENSION Qs)
+       ========================================================================= */
+    const VIDEO_QUESTIONS = [
+      {
+        id: 'vq1',
+        question: '1. En el video sobre Colors y Fruits, ¿qué color tiene una "red apple"?',
+        options: ['Red (rojo)', 'Blue (azul)', 'Purple (morado)'],
+        correct: 0,
+        explanation: '¡Correcto! "Red" significa rojo: A red apple.'
+      },
+      {
+        id: 'vq2',
+        question: '2. ¿Qué fruta amarilla es muy conocida en las canciones infantiles de vocabulario?',
+        options: ['Grape (uva)', 'Banana (plátano / banana)', 'Strawberry (fresa)'],
+        correct: 1,
+        explanation: '¡Muy bien! "Banana" es amarillo y se pronuncia ba-ná-na.'
+      },
+      {
+        id: 'vq3',
+        question: '3. Al ver animales y colores en inglés, ¿qué frase combina un color con un animal?',
+        options: ['A blue bird (un pájaro azul)', 'A sweet mango (un mango dulce)', 'An orange fruit (una fruta naranja)'],
+        correct: 0,
+        explanation: '¡Excelente! "A blue bird" une el color blue con el animal bird.'
+      }
+    ];
+
+    function renderVideoTimeView() {
+      const watchUrl = 'https://www.youtube.com/watch?v=9-fdhfEW8Fo';
+      const embedUrl = 'https://www.youtube.com/embed/9-fdhfEW8Fo?rel=0';
+
+      return `
+        <div class="space-y-8">
+          <div class="bg-white rounded-3xl border-4 border-grape/40 shadow-card p-5 sm:p-7">
+            <span class="inline-block bg-purple-100 text-grape font-extrabold text-xs uppercase px-3 py-1 rounded-full">Módulo 5 • Video Educativo</span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 mt-1">🎬 VIDEO TIME</h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+              Mira este video educativo para practicar vocabulario en inglés. Canta, observa las imágenes y pausa para repetir en voz alta.
+            </p>
+          </div>
+
+          <!-- Embedded YouTube Player + Direct Watch Fallback -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-card p-4 sm:p-6 space-y-4">
+            <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border-2 border-slate-800 shadow-inner">
+              <iframe
+                class="w-full h-full"
+                src="${embedUrl}"
+                title="Video Educativo de Vocabulario en Inglés - YouTube"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <p class="text-xs sm:text-sm font-bold text-slate-700">
+                ¿El reproductor integrado no abre en tu red o dispositivo? Ábrelo directamente en YouTube:
+              </p>
+              <a
+                href="${watchUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-pop bg-red-600 hover:bg-red-700 text-white font-display font-semibold text-sm px-4 py-2.5 rounded-xl shadow-tactile-sm inline-flex items-center gap-2"
+              >
+                <span>▶️ Ver en YouTube</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 3 Comprehension Questions -->
+          <section class="bg-white rounded-3xl border-4 border-skyplay shadow-card p-5 sm:p-8 space-y-6">
+            <div>
+              <span class="bg-skyplay text-slate-950 font-extrabold text-xs uppercase px-3 py-1 rounded-full">Comprensión del Video</span>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-1">❓ Preguntas de Repaso</h3>
+              <p class="text-sm text-slate-600 font-semibold">Responde estas 3 preguntas sencillas sobre lo aprendido en el video y la guía.</p>
+            </div>
+
+            <div class="space-y-5">
+              ${VIDEO_QUESTIONS.map(q => {
+                const chosen = state.videoAnswers[q.id];
+                return `
+                  <div class="bg-slate-50 rounded-2xl p-4 border-2 border-slate-200 space-y-3">
+                    <p class="font-display font-bold text-lg text-slate-900">${q.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      ${q.options.map((opt, idx) => {
+                        const isPicked = chosen === idx;
+                        let styleCls = 'bg-white border-slate-200 text-slate-800 hover:bg-sky-50';
+                        if (state.videoChecked) {
+                          if (idx === q.correct) styleCls = 'bg-emerald-100 border-minty text-emerald-950 font-extrabold';
+                          else if (isPicked) styleCls = 'bg-rose-100 border-rose-400 text-rose-950 font-extrabold';
+                        } else if (isPicked) {
+                          styleCls = 'bg-sky-100 border-skyplay text-sky-950 font-extrabold';
+                        }
+                        return `
+                          <button data-vq="${q.id}" data-vq-idx="${idx}" class="btn-pop border-2 rounded-xl p-3 text-left text-sm font-bold ${styleCls}">
+                            ${opt}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                    ${state.videoChecked ? `
+                      <p class="text-xs sm:text-sm font-extrabold ${chosen === q.correct ? 'text-emerald-700' : 'text-amber-800'}">
+                        ${q.explanation}
+                      </p>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="check-video-q-btn" class="btn-pop bg-gradient-to-r from-skyplay to-blue-500 text-white font-display font-bold text-lg px-6 py-3 rounded-2xl shadow-tactile-sm">
+                ✅ Comprobar respuestas
+              </button>
+              <button id="reset-video-q-btn" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm px-4 py-3 rounded-2xl">
+                Intentar de nuevo
+              </button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindVideoTimeEvents() {
+      document.querySelectorAll('[data-vq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.videoAnswers[btn.dataset.vq] = Number(btn.dataset.vqIdx);
+          state.videoChecked = false;
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('check-video-q-btn')?.addEventListener('click', () => {
+        state.videoChecked = true;
+        const correctCount = VIDEO_QUESTIONS.filter(q => state.videoAnswers[q.id] === q.correct).length;
+        state.progress.completedActivities.videoQuestionsDone = true;
+        saveProgress();
+        if (correctCount === VIDEO_QUESTIONS.length) {
+          playToneCue('celebrate');
+          triggerConfetti(30);
+          showToast('¡3 de 3 correctas! Excelente atención al video.', '🌟');
+        } else {
+          playToneCue('success');
+          showToast(`Obtuviste ${correctCount} de ${VIDEO_QUESTIONS.length} respuestas correctas.`, '🎬');
+        }
+        renderCurrentView();
+      });
+
+      document.getElementById('reset-video-q-btn')?.addEventListener('click', () => {
+        state.videoAnswers = {};
+        state.videoChecked = false;
+        renderCurrentView();
+      });
+    }
+
+    /* =========================================================================
+       12. PLAY AND LEARN MODULE (3 GAMES: MATCHING, COMPLETE THE WORD, LISTEN & CHOOSE)
+       ========================================================================= */
+    const MATCHING_ITEMS = [
+      { id: 'dog', word: 'DOG', es: 'perro' },
+      { id: 'apple', word: 'APPLE', es: 'manzana' },
+      { id: 'blue', word: 'BLUE', es: 'azul' },
+      { id: 'elephant', word: 'ELEPHANT', es: 'elefante' },
+      { id: 'banana', word: 'BANANA', es: 'plátano' },
+      { id: 'green', word: 'GREEN', es: 'verde' }
+    ];
+
+    const COMPLETE_WORDS = [
+      { promptWord: 'A_PLE', missing: 'P', full: 'APPLE', es: 'manzana', art: 'apple', choices: ['P', 'B', 'M', 'G'] },
+      { promptWord: 'B_NANA', missing: 'A', full: 'BANANA', es: 'plátano / banana', art: 'banana', choices: ['A', 'O', 'E', 'U'] },
+      { promptWord: 'EL_PHANT', missing: 'E', full: 'ELEPHANT', es: 'elefante', art: 'elephant', choices: ['I', 'E', 'A', 'O'] },
+      { promptWord: 'STR_WBERRY', missing: 'A', full: 'STRAWBERRY', es: 'fresa', art: 'strawberry', choices: ['E', 'A', 'I', 'O'] },
+      { promptWord: 'L_ON', missing: 'I', full: 'LION', es: 'león', art: 'lion', choices: ['I', 'U', 'A', 'E'] },
+      { promptWord: 'PURP_E', missing: 'L', full: 'PURPLE', es: 'morado', art: 'purple', choices: ['R', 'L', 'N', 'T'] }
+    ];
+
+    const LISTEN_CHOOSE_POOL = [
+      { id: 'cat', word: 'CAT', es: 'gato' },
+      { id: 'strawberry', word: 'STRAWBERRY', es: 'fresa' },
+      { id: 'yellow', word: 'YELLOW', es: 'amarillo' },
+      { id: 'fish', word: 'FISH', es: 'pez' },
+      { id: 'mango', word: 'MANGO', es: 'mango' },
+      { id: 'purple', word: 'PURPLE', es: 'morado' }
+    ];
+
+    function renderPlayAndLearnView() {
+      const totalGameScore =
+        state.progress.gameScores.matching +
+        state.progress.gameScores.completeWord +
+        state.progress.gameScores.listenChoose +
+        state.progress.gameScores.educaplay;
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl border-4 border-pink-400/40 shadow-card p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="inline-block bg-pink-100 text-berry font-extrabold text-xs uppercase px-3 py-1 rounded-full">Módulo 6 • Juegos Interactivos</span>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 mt-1">🎮 PLAY AND LEARN</h2>
+              <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+                Cuatro juegos divertidos con retroalimentación inmediata, intentos permitidos y puntuación automática.
+              </p>
+            </div>
+            <div class="bg-amber-50 border-2 border-sunny rounded-2xl px-4 py-2.5 text-right">
+              <div class="text-[11px] font-extrabold uppercase text-amber-800">Puntos en Juegos</div>
+              <div class="font-display font-bold text-2xl text-slate-900">${totalGameScore} pts</div>
+            </div>
+          </div>
+
+          <!-- Game Selector Tabs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button data-game-tab="MATCHING" class="btn-pop p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 ${
+              state.activeGameTab === 'MATCHING'
+                ? 'bg-gradient-to-r from-berry to-rose-500 text-white border-rose-700/20 shadow-tactile'
+                : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
+            }">
+              <span>🧩</span>
+              <span>1. MATCHING GAME</span>
+            </button>
+
+            <button data-game-tab="COMPLETE_WORD" class="btn-pop p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 ${
+              state.activeGameTab === 'COMPLETE_WORD'
+                ? 'bg-gradient-to-r from-sunny to-tangerine text-slate-950 border-amber-700/20 shadow-tactile'
+                : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
+            }">
+              <span>✏️</span>
+              <span>2. COMPLETE THE WORD</span>
+            </button>
+
+            <button data-game-tab="LISTEN_CHOOSE" class="btn-pop p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 ${
+              state.activeGameTab === 'LISTEN_CHOOSE'
+                ? 'bg-gradient-to-r from-skyplay to-blue-500 text-white border-blue-700/20 shadow-tactile'
+                : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
+            }">
+              <span>🎧</span>
+              <span>3. LISTEN AND CHOOSE</span>
+            </button>
+
+            <button data-game-tab="EDUCAPLAY" class="btn-pop p-4 rounded-2xl border-2 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2 ${
+              state.activeGameTab === 'EDUCAPLAY'
+                ? 'bg-gradient-to-r from-grape to-purple-600 text-white border-purple-800/20 shadow-tactile'
+                : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
+            }">
+              <span>🕹️</span>
+              <span>4. EDUCAPLAY CHALLENGE</span>
+            </button>
+          </div>
+
+          <!-- Active Game Container -->
+          <div id="game-stage" class="bg-white rounded-3xl border-4 border-slate-200 shadow-card p-5 sm:p-8">
+            ${renderActiveGameStage()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveGameStage() {
+      if (state.activeGameTab === 'MATCHING') return renderMatchingGame();
+      if (state.activeGameTab === 'COMPLETE_WORD') return renderCompleteWordGame();
+      if (state.activeGameTab === 'LISTEN_CHOOSE') return renderListenChooseGame();
+      return renderEducaplayGame();
+    }
+
+    /* --- GAME 4: EDUCAPLAY CHALLENGE --- */
+    function renderEducaplayGame() {
+      const educaplayUrl = 'https://www.educaplay.com/learning-resources/31632869-english_adventures_colors_animals_and_fruits.html';
+      const isDone = Boolean(state.progress.playedGames.educaplayDone);
+      const pts = state.progress.gameScores.educaplay || 0;
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+            <div>
+              <span class="bg-purple-100 text-grape font-extrabold text-xs uppercase px-3 py-1 rounded-full">Juego Externo Integrado • Educaplay</span>
+              <h3 class="font-display font-bold text-2xl text-slate-900 mt-1">🕹️ EDUCAPLAY CHALLENGE — English Adventures: Colors, Animals and Fruits</h3>
+              <p class="text-sm font-semibold text-slate-600">
+                Juega aquí mismo en el recuadro interactivo o ábrelo en una pestaña nueva si tu navegador o red bloquea el marco integrado. Al terminar, pulsa el botón para registrar tus puntos.
+              </p>
+            </div>
+            <div class="flex items-center gap-2.5 text-xs font-extrabold">
+              <span class="bg-purple-100 text-grape px-3 py-2 rounded-xl">Estado: ${isDone ? '✅ Completado' : '⏳ Pendiente'}</span>
+              <span class="bg-amber-100 text-amber-900 px-3 py-2 rounded-xl">Puntos: ${pts}</span>
+            </div>
+          </div>
+
+          <!-- Embedded Educaplay Iframe -->
+          <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border-2 border-purple-200 shadow-inner">
+            <iframe
+              class="w-full h-full"
+              src="${educaplayUrl}"
+              title="Educaplay: English Adventures - Colors, Animals and Fruits"
+              allow="fullscreen; autoplay"
+              allowfullscreen
+            ></iframe>
+          </div>
+
+          <!-- Direct Open Button + Completion Reward Button -->
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-purple-50/80 border-2 border-purple-200 rounded-2xl p-4">
+            <div class="space-y-1">
+              <p class="font-display font-bold text-base text-slate-900">¿Problemas para ver el juego dentro de la página?</p>
+              <p class="text-xs font-bold text-slate-600">Ábrelo directamente en Educaplay y luego marca la actividad como completada.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="${educaplayUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-pop bg-white hover:bg-purple-100 text-grape border-2 border-grape/40 font-display font-bold text-sm sm:text-base px-4 py-2.5 rounded-2xl shadow-tactile-sm inline-flex items-center gap-2"
+              >
+                <span>🚀 Abrir en Educaplay</span>
+                <span>↗</span>
+              </a>
+
+              <button
+                id="educaplay-complete-btn"
+                class="btn-pop bg-gradient-to-r from-minty via-emerald-500 to-teal-500 text-slate-950 font-display font-bold text-sm sm:text-base px-5 py-2.5 rounded-2xl shadow-tactile-sm flex items-center gap-2"
+              >
+                <span>${isDone ? '🌟 ¡Completado! Ganar +10 pts extra' : '✅ Marcar actividad completada (+15 pts)'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="educaplay-feedback" class="min-h-[54px] rounded-2xl p-3.5 border text-sm font-bold flex items-center ${
+            isDone
+              ? 'bg-emerald-100 border-minty text-emerald-950'
+              : 'bg-slate-50 border-slate-200 text-slate-700'
+          }">
+            ${isDone
+              ? `¡Genial! Ya registraste tu avance en Educaplay Challenge (${pts} puntos acumulados). ¡Sigue practicando en inglés!`
+              : 'Completa el reto de Educaplay y pulsa "Marcar actividad completada" para celebrar y sumar puntos.'}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- GAME 1: MATCHING GAME --- */
+    function renderMatchingGame() {
+      const allMatched = state.matchingMatchedIds.length === MATCHING_ITEMS.length;
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+            <div>
+              <h3 class="font-display font-bold text-2xl text-slate-900">🧩 MATCHING GAME — Une imagen y palabra</h3>
+              <p class="text-sm font-semibold text-slate-600">
+                1) Toca una imagen y luego 2) toca su palabra en inglés (o viceversa). ¡Puedes intentarlo las veces que quieras!
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-extrabold">
+              <span class="bg-slate-100 px-3 py-2 rounded-xl">Intentos: ${state.matchingAttempts}</span>
+              <span class="bg-minty/20 text-emerald-900 px-3 py-2 rounded-xl">Puntos: ${state.progress.gameScores.matching}</span>
+            </div>
+          </div>
+
+          ${allMatched ? `
+            <div class="bg-emerald-100 border-2 border-minty rounded-2xl p-4 text-center space-y-2 animate-pop-in">
+              <p class="font-display font-bold text-2xl text-emerald-950">🎉 ¡Increíble! Uniste las 6 parejas correctamente.</p>
+              <p class="text-sm font-bold text-emerald-900">¡Sigue así, eres un gran explorador del inglés!</p>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Left Column: Pictures -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-extrabold uppercase text-slate-400">Imágenes</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-3">
+                ${MATCHING_ITEMS.map(item => {
+                  const matched = state.matchingMatchedIds.includes(item.id);
+                  const selected = state.matchingSelectedLeft === item.id;
+                  return `
+                    <button
+                      data-match-img="${item.id}"
+                      ${matched ? 'disabled' : ''}
+                      class="btn-pop p-3 rounded-2xl border-2 flex items-center gap-3 transition ${
+                        matched
+                          ? 'bg-emerald-50 border-minty opacity-70'
+                          : selected
+                          ? 'bg-amber-100 border-sunny ring-4 ring-sunny/50'
+                          : 'bg-slate-50 hover:bg-white border-slate-200 shadow-tactile-sm'
+                      }"
+                    >
+                      ${getIllustrationSVG(item.id, 'w-12 h-12 shrink-0')}
+                      <span class="text-xs font-extrabold text-slate-600">${matched ? '✅ Listo' : 'Tocar'}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right Column: English Words -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-extrabold uppercase text-slate-400">Palabras en inglés</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-3">
+                ${MATCHING_ITEMS.map(item => {
+                  const matched = state.matchingMatchedIds.includes(item.id);
+                  return `
+                    <button
+                      data-match-word="${item.id}"
+                      ${matched ? 'disabled' : ''}
+                      class="btn-pop p-4 rounded-2xl border-2 text-center transition ${
+                        matched
+                          ? 'bg-emerald-100 border-minty text-emerald-900'
+                          : 'bg-white hover:bg-sky-50 border-slate-200 text-slate-900 shadow-tactile-sm'
+                      }"
+                    >
+                      <div class="font-display font-bold text-xl">${item.word}</div>
+                      <div class="text-xs font-bold text-slate-500">${item.es}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="matching-feedback" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-sm font-bold text-slate-700">
+            Parejas unidas: ${state.matchingMatchedIds.length} / ${MATCHING_ITEMS.length}.
+          </div>
+
+          <button id="matching-restart-btn" class="btn-pop bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm px-4 py-2.5 rounded-xl">
+            🔄 Jugar Matching de nuevo
+          </button>
+        </div>
+      `;
+    }
+
+    /* --- GAME 2: COMPLETE THE WORD --- */
+    function renderCompleteWordGame() {
+      const item = COMPLETE_WORDS[state.completeWordIdx % COMPLETE_WORDS.length];
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+            <div>
+              <h3 class="font-display font-bold text-2xl text-slate-900">✏️ COMPLETE THE WORD — Completa la letra faltante</h3>
+              <p class="text-sm font-semibold text-slate-600">
+                Observa la imagen y elige la letra correcta para completar la palabra en inglés.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-extrabold">
+              <span class="bg-slate-100 px-3 py-2 rounded-xl">Intentos: ${state.completeWordAttempts}</span>
+              <span class="bg-sunny/40 text-slate-900 px-3 py-2 rounded-xl">Puntos: ${state.progress.gameScores.completeWord}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-6 flex flex-col items-center text-center">
+              ${getIllustrationSVG(item.art, 'w-28 h-28')}
+              <p class="text-sm font-extrabold text-slate-600 mt-3">Español: ${item.es}</p>
+              <div class="mt-3 font-display font-bold text-4xl sm:text-5xl tracking-widest text-slate-900 bg-white px-6 py-3 rounded-2xl border-2 border-sunny shadow-sm">
+                ${item.promptWord}
+              </div>
+              <button data-speak-complete="${item.full}" class="btn-pop mt-3 bg-skyplay hover:bg-sky-400 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-tactile-sm">
+                🔊 Escuchar palabra completa
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              <div class="text-sm font-extrabold text-slate-700">Elige la letra que falta:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${item.choices.map(letter => `
+                  <button data-letter-choice="${letter}" class="btn-pop bg-white hover:bg-amber-50 border-2 border-slate-200 rounded-2xl py-4 font-display font-bold text-2xl text-slate-900 shadow-tactile-sm">
+                    ${letter}
+                  </button>
+                `).join('')}
+              </div>
+
+              <div id="complete-word-feedback" class="min-h-[54px] rounded-2xl p-3.5 border text-sm font-bold flex items-center ${
+                state.completeWordFeedback
+                  ? state.completeWordFeedback.ok
+                    ? 'bg-emerald-100 border-minty text-emerald-950'
+                    : 'bg-rose-100 border-rose-300 text-rose-950'
+                  : 'bg-slate-50 border-slate-200 text-slate-700'
+              }">
+                ${state.completeWordFeedback ? state.completeWordFeedback.msg : 'Toca una letra para completar la palabra.'}
+              </div>
+
+              <button id="complete-word-next" class="btn-pop bg-gradient-to-r from-sunny to-tangerine text-slate-950 font-display font-bold px-5 py-2.5 rounded-2xl shadow-tactile-sm">
+                Siguiente palabra ➡️
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- GAME 3: LISTEN AND CHOOSE --- */
+    function renderListenChooseGame() {
+      const target = LISTEN_CHOOSE_POOL[state.listenChooseIdx % LISTEN_CHOOSE_POOL.length];
+      const choices = buildChoices(LISTEN_CHOOSE_POOL.map(x => x.id), target.id, 4);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+            <div>
+              <h3 class="font-display font-bold text-2xl text-slate-900">🎧 LISTEN AND CHOOSE — Escucha y elige</h3>
+              <p class="text-sm font-semibold text-slate-600">
+                Pulsa el botón para escuchar la palabra en inglés y selecciona la imagen correspondiente.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-extrabold">
+              <span class="bg-slate-100 px-3 py-2 rounded-xl">Intentos: ${state.listenChooseAttempts}</span>
+              <span class="bg-skyplay/25 text-sky-950 px-3 py-2 rounded-xl">Puntos: ${state.progress.gameScores.listenChoose}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-sky-50 border-2 border-skyplay/40 rounded-2xl p-4">
+            <div>
+              <p class="font-display font-bold text-lg text-slate-900">Escucha con atención y elige la imagen correcta</p>
+              <p class="text-xs font-bold text-slate-600">Puedes escuchar el audio cuantas veces necesites.</p>
+            </div>
+            <button id="lc-play-btn" class="btn-pop bg-skyplay hover:bg-sky-400 text-slate-950 font-display font-bold text-lg px-6 py-3 rounded-2xl shadow-tactile-sm flex items-center gap-2 shrink-0">
+              <span>🔊</span>
+              <span>Escuchar palabra</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            ${choices.map(id => {
+              const obj = LISTEN_CHOOSE_POOL.find(x => x.id === id);
+              return `
+                <button data-lc-choice="${obj.id}" class="btn-pop bg-slate-50 hover:bg-white border-2 border-slate-200 hover:border-skyplay rounded-3xl p-4 flex flex-col items-center text-center shadow-tactile-sm">
+                  ${getIllustrationSVG(obj.id, 'w-20 h-20')}
+                  <span class="mt-2 text-xs font-extrabold text-slate-500">Opción</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="lc-feedback" class="min-h-[54px] rounded-2xl p-3.5 border text-sm font-bold flex items-center ${
+            state.listenChooseFeedback
+              ? state.listenChooseFeedback.ok
+                ? 'bg-emerald-100 border-minty text-emerald-950'
+                : 'bg-rose-100 border-rose-300 text-rose-950'
+              : 'bg-slate-50 border-slate-200 text-slate-700'
+          }">
+            ${state.listenChooseFeedback ? state.listenChooseFeedback.msg : 'Pulsa "Escuchar palabra" y elige una imagen.'}
+          </div>
+
+          <button id="lc-next-btn" class="btn-pop bg-blue-600 hover:bg-blue-700 text-white font-display font-bold px-5 py-2.5 rounded-2xl shadow-tactile-sm">
+            Siguiente audio ➡️
+          </button>
+        </div>
+      `;
+    }
+
+    function bindPlayAndLearnEvents() {
+      document.querySelectorAll('[data-game-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeGameTab = btn.dataset.gameTab;
+          renderCurrentView();
+        });
+      });
+
+      // Bind Matching
+      document.querySelectorAll('[data-match-img]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.matchingSelectedLeft = btn.dataset.matchImg;
+          renderCurrentView();
+        });
+      });
+
+      document.querySelectorAll('[data-match-word]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wordId = btn.dataset.matchWord;
+          state.matchingAttempts += 1;
+          const fb = document.getElementById('matching-feedback');
+
+          if (state.matchingSelectedLeft === wordId) {
+            if (!state.matchingMatchedIds.includes(wordId)) {
+              state.matchingMatchedIds.push(wordId);
+              state.progress.gameScores.matching += 10;
+              state.progress.playedGames.matchingDone = true;
+              saveProgress();
+              speakEnglish(wordId, 0.82);
+              playToneCue('success');
+              if (state.matchingMatchedIds.length === MATCHING_ITEMS.length) {
+                triggerConfetti(36);
+              }
+            }
+            state.matchingSelectedLeft = null;
+            renderCurrentView();
+          } else {
+            playToneCue('error');
+            if (fb) {
+              fb.className = 'bg-rose-100 border border-rose-300 rounded-2xl p-3.5 text-sm font-extrabold text-rose-950';
+              fb.textContent = '¡No coincide esta vez! Toca primero una imagen y luego su palabra correspondiente.';
+            }
+          }
+        });
+      });
+
+      document.getElementById('matching-restart-btn')?.addEventListener('click', () => {
+        state.matchingSelectedLeft = null;
+        state.matchingMatchedIds = [];
+        state.matchingAttempts = 0;
+        renderCurrentView();
+      });
+
+      // Bind Complete Word
+      const cwItem = COMPLETE_WORDS[state.completeWordIdx % COMPLETE_WORDS.length];
+      document.querySelector('[data-speak-complete]')?.addEventListener('click', () => {
+        speakEnglish(cwItem.full, 0.8);
+      });
+
+      document.querySelectorAll('[data-letter-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chosenLetter = btn.dataset.letterChoice;
+          state.completeWordAttempts += 1;
+          state.progress.playedGames.completeWordDone = true;
+
+          if (chosenLetter === cwItem.missing) {
+            state.progress.gameScores.completeWord += 10;
+            state.completeWordFeedback = {
+              ok: true,
+              msg: `🌟 ¡Excelente! Completaste ${cwItem.full} (${cwItem.es}).`
+            };
+            saveProgress();
+            speakEnglish(cwItem.full, 0.8);
+            playToneCue('success');
+            triggerConfetti(22);
+          } else {
+            state.completeWordFeedback = {
+              ok: false,
+              msg: `¡Casi! La letra "${chosenLetter}" no es la que falta en ${cwItem.promptWord}. ¡Inténtalo de nuevo!`
+            };
+            saveProgress();
+            playToneCue('error');
+          }
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('complete-word-next')?.addEventListener('click', () => {
+        state.completeWordIdx = (state.completeWordIdx + 1) % COMPLETE_WORDS.length;
+        state.completeWordFeedback = null;
+        renderCurrentView();
+      });
+
+      // Bind Listen & Choose
+      const lcTarget = LISTEN_CHOOSE_POOL[state.listenChooseIdx % LISTEN_CHOOSE_POOL.length];
+      document.getElementById('lc-play-btn')?.addEventListener('click', () => {
+        speakEnglish(lcTarget.word, 0.78);
+        showToast('Escuchando palabra en inglés...', '🎧');
+      });
+
+      document.querySelectorAll('[data-lc-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.lcChoice;
+          state.listenChooseAttempts += 1;
+          state.progress.playedGames.listenChooseDone = true;
+
+          if (picked === lcTarget.id) {
+            state.progress.gameScores.listenChoose += 10;
+            state.listenChooseFeedback = {
+              ok: true,
+              msg: `🎉 ¡Muy bien! Escuchaste ${lcTarget.word} (${lcTarget.es}).`
+            };
+            saveProgress();
+            playToneCue('success');
+            triggerConfetti(22);
+          } else {
+            state.listenChooseFeedback = {
+              ok: false,
+              msg: `¡Inténtalo de nuevo! Vuelve a pulsar "Escuchar palabra" y observa cada imagen.`
+            };
+            saveProgress();
+            playToneCue('error');
+          }
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('lc-next-btn')?.addEventListener('click', () => {
+        state.listenChooseIdx = (state.listenChooseIdx + 1) % LISTEN_CHOOSE_POOL.length;
+        state.listenChooseFeedback = null;
+        renderCurrentView();
+        setTimeout(() => {
+          const nextObj = LISTEN_CHOOSE_POOL[state.listenChooseIdx % LISTEN_CHOOSE_POOL.length];
+          speakEnglish(nextObj.word, 0.78);
+        }, 250);
+      });
+
+      // Bind Educaplay Completion
+      document.getElementById('educaplay-complete-btn')?.addEventListener('click', () => {
+        const firstTime = !state.progress.playedGames.educaplayDone;
+        state.progress.playedGames.educaplayDone = true;
+        state.progress.gameScores.educaplay = (state.progress.gameScores.educaplay || 0) + (firstTime ? 15 : 10);
+        saveProgress();
+        playToneCue('celebrate');
+        triggerConfetti(36);
+        showToast(
+          firstTime
+            ? '¡Bravo! Completaste Educaplay Challenge (+15 pts).'
+            : '¡Excelente práctica! Sumaste +10 pts en Educaplay.',
+          '🕹️'
+        );
+        renderCurrentView();
+      });
+    }
+
+    /* =========================================================================
+       14. TRACKER MODAL & GLOBAL CONTROLS
+       ========================================================================= */
+    function openTrackerModal() {
+      const modal = document.getElementById('tracker-modal');
+      const body = document.getElementById('tracker-modal-body');
+      const leoBox = document.getElementById('modal-leo-avatar');
+      if (leoBox) leoBox.innerHTML = getIllustrationSVG('leo', 'w-11 h-11');
+
+      const p = state.progress;
+      const pct = calculateProgressPercent();
+
+      body.innerHTML = `
+        <div class="bg-amber-50 border-2 border-sunny rounded-2xl p-4">
+          <div class="flex justify-between text-sm font-extrabold text-slate-800 mb-1.5">
+            <span>Progreso General</span>
+            <span class="text-grape text-lg">${pct}%</span>
+          </div>
+          <div class="w-full h-4 bg-white rounded-full overflow-hidden border border-amber-300">
+            <div class="h-full bg-gradient-to-r from-minty via-skyplay to-grape rounded-full transition-all duration-500" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <h4 class="font-display font-bold text-base text-slate-900 mb-2">🧭 Módulos visitados (${p.visitedModules.length}/${SECTIONS.length})</h4>
+            <div class="flex flex-wrap gap-1.5">
+              ${SECTIONS.map(s => {
+                const done = p.visitedModules.includes(s.id);
+                return `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200/70 text-slate-500'}">${done ? '✓' : '○'} ${s.label}</span>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-1.5 text-sm font-bold text-slate-700">
+            <h4 class="font-display font-bold text-base text-slate-900 mb-2">✅ Actividades y Juegos</h4>
+            <div>• Find the Color: <strong>${p.completedActivities.findTheColorDone ? 'Completada' : 'Pendiente'}</strong> (${p.gameScores.findColor} pts)</div>
+            <div>• Guess the Animal: <strong>${p.completedActivities.guessTheAnimalDone ? 'Completada' : 'Pendiente'}</strong> (${p.gameScores.guessAnimal} pts)</div>
+            <div>• What Fruit Is It?: <strong>${p.completedActivities.whatFruitIsItDone ? 'Completada' : 'Pendiente'}</strong> (${p.gameScores.whatFruit} pts)</div>
+            <div>• Prácticas en Listen & Repeat: <strong>${p.completedActivities.listenPracticeCount}</strong></div>
+            <div>• Preguntas del Video: <strong>${p.completedActivities.videoQuestionsDone ? 'Completadas' : 'Pendientes'}</strong></div>
+            <div>• Juegos Play & Learn: <strong>${[p.playedGames.matchingDone, p.playedGames.completeWordDone, p.playedGames.listenChooseDone, p.playedGames.educaplayDone].filter(Boolean).length}/4 completados</strong></div>
+          </div>
+        </div>
+
+        <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 class="font-display font-bold text-base text-slate-900">🏅 Evaluación Final</h4>
+            <p class="text-xs font-bold text-slate-600">
+              ${p.finalEvaluation.completed
+                ? `Puntaje: ${p.finalEvaluation.score}/${p.finalEvaluation.total} • Insignia: ${p.finalEvaluation.badge}`
+                : 'Aún no enviada. ¡Ve a FINAL CHALLENGE cuando estés listo!'}
+            </p>
+          </div>
+          <button id="modal-go-final-btn" class="btn-pop bg-grape text-white font-display font-semibold text-sm px-4 py-2 rounded-xl">
+            Ir a Final Challenge
+          </button>
+        </div>
+      `;
+
+      document.getElementById('modal-go-final-btn')?.addEventListener('click', () => {
+        closeTrackerModal();
+        navigateTo('FINAL_CHALLENGE');
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTrackerModal() {
+      const modal = document.getElementById('tracker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetAllProgress() {
+      state.progress = defaultProgress();
+      state.finalAnswers = {};
+      state.finalSubmitted = false;
+      state.matchingMatchedIds = [];
+      state.matchingAttempts = 0;
+      state.listenRepeats = 0;
+      saveProgress();
+      renderNav();
+      renderCurrentView();
+      closeTrackerModal();
+      showToast('Progreso reiniciado. ¡Nueva aventura!', '🔄');
+    }
+
+    /* =========================================================================
+       15. HELPER UTILITIES & INITIALIZATION
+       ========================================================================= */
+    function buildChoices(allIds, correctId, count) {
+      const others = allIds.filter(id => id !== correctId);
+      // Deterministic-friendly shuffle using seed-like rotation based on current indices so UI stays crisp
+      const pool = [correctId, ...others.slice(0, count - 1)];
+      const shift = (state.findColorIdx + state.guessAnimalIdx + state.whatFruitIdx + state.listenChooseIdx) % pool.length;
+      return pool.map((_, i) => pool[(i + shift) % pool.length]);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Top brand & nav buttons
+      document.getElementById('brand-home-btn')?.addEventListener('click', () => navigateTo('HOME'));
+      document.getElementById('step-back-btn')?.addEventListener('click', () => {
+        const idx = SECTIONS.findIndex(s => s.id === state.currentSection);
+        if (idx > 0) navigateTo(SECTIONS[idx - 1].id);
+      });
+      document.getElementById('step-next-btn')?.addEventListener('click', () => {
+        const idx = SECTIONS.findIndex(s => s.id === state.currentSection);
+        if (idx < SECTIONS.length - 1) navigateTo(SECTIONS[idx + 1].id);
+      });
+
+      // Tracker modal controls
+      document.getElementById('open-tracker-btn')?.addEventListener('click', openTrackerModal);
+      document.getElementById('footer-open-tracker')?.addEventListener('click', openTrackerModal);
+      document.getElementById('close-tracker-btn')?.addEventListener('click', closeTrackerModal);
+      document.getElementById('close-tracker-bottom-btn')?.addEventListener('click', closeTrackerModal);
+      document.getElementById('modal-reset-progress')?.addEventListener('click', resetAllProgress);
+      document.getElementById('footer-reset-btn')?.addEventListener('click', resetAllProgress);
+
+      document.getElementById('tracker-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'tracker-modal') closeTrackerModal();
+      });
+
+      updateProgressUI();
+      renderNav();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
